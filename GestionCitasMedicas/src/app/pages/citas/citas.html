@@ -1,0 +1,787 @@
+ 
+<div class="citas-page"> 
+ 
+  <!-- ================================================= --> 
+  <!-- VISTA MÉDICO / ADMIN --> 
+  <!-- ================================================= --> 
+ 
+  @if ( 
+    rolUsuario === 'MEDICO' || 
+    rolUsuario === 'MÉDICO' || 
+    rolUsuario === 'DOCTOR' || 
+    rolUsuario === 'ADMIN' || 
+    rolUsuario === 'SUPERADMIN' 
+  ) { 
+ 
+    <section class="page-header doctor-header"> 
+ 
+      <div class="header-info"> 
+ 
+        <span class="section-label"> 
+          {{  
+            rolUsuario === 'ADMIN' || rolUsuario === 'SUPERADMIN' 
+              ? 'GESTIÓN DE CITAS' 
+              : 'AGENDA MÉDICA' 
+          }} 
+        </span> 
+ 
+        <h1> 
+          {{ 
+            rolUsuario === 'ADMIN' || rolUsuario === 'SUPERADMIN' 
+              ? 'Citas médicas' 
+              : 'Citas de mis pacientes' 
+          }} 
+        </h1> 
+ 
+        <p> 
+          {{ 
+            rolUsuario === 'ADMIN' || rolUsuario === 'SUPERADMIN' 
+              ? 'Consulta y gestiona las citas médicas registradas.' 
+              : 'Consulta y revisa las citas médicas programadas para tu atención.' 
+          }} 
+        </p> 
+ 
+      </div> 
+ 
+    </section> 
+ 
+ 
+    <!-- RESUMEN --> 
+ 
+    <section class="summary-card"> 
+ 
+      <div class="summary-icon"> 
+        🩺 
+      </div> 
+ 
+      <div class="summary-info"> 
+ 
+        <span> 
+          Total de citas 
+        </span> 
+ 
+        <strong> 
+          {{ citas.length }} 
+        </strong> 
+ 
+      </div> 
+ 
+    </section> 
+ 
+ 
+    <!-- CARGANDO --> 
+ 
+    @if (cargando) { 
+ 
+      <div class="state-container"> 
+ 
+        <div class="loader"></div> 
+ 
+        <p> 
+          Cargando citas... 
+        </p> 
+ 
+      </div> 
+ 
+    } 
+ 
+ 
+    <!-- ERROR --> 
+ 
+    @else if (error) { 
+ 
+      <div class="state-container error-state"> 
+ 
+        <div class="state-icon"> 
+          ⚠️ 
+        </div> 
+ 
+        <h3> 
+          No se pudieron cargar las citas 
+        </h3> 
+ 
+        <p> 
+          {{ error }} 
+        </p> 
+ 
+        <button 
+          type="button" 
+          class="retry-button" 
+          (click)="cargarCitas()" 
+        > 
+          Intentar nuevamente 
+        </button> 
+ 
+      </div> 
+ 
+    } 
+ 
+ 
+    <!-- SIN CITAS --> 
+ 
+    @else if (citas.length === 0) { 
+ 
+      <div class="state-container empty-state"> 
+ 
+        <div class="state-icon"> 
+          📅 
+        </div> 
+ 
+        <h3> 
+          No tienes citas programadas 
+        </h3> 
+ 
+        <p> 
+          Cuando existan citas aparecerán aquí. 
+        </p> 
+ 
+      </div> 
+ 
+    } 
+ 
+ 
+    <!-- LISTA --> 
+ 
+    @else { 
+ 
+      <section class="appointments-section"> 
+ 
+        <div class="section-title"> 
+ 
+          <div> 
+ 
+            <span class="small-label"> 
+              {{ 
+                rolUsuario === 'ADMIN' || rolUsuario === 'SUPERADMIN' 
+                  ? 'GESTIÓN' 
+                  : 'AGENDA' 
+              }} 
+            </span> 
+ 
+            <h2> 
+              {{ 
+                rolUsuario === 'ADMIN' || rolUsuario === 'SUPERADMIN' 
+                  ? 'Citas registradas' 
+                  : 'Próximas citas' 
+              }} 
+            </h2> 
+ 
+          </div> 
+ 
+          <span class="appointment-count"> 
+ 
+            {{ citas.length }} 
+ 
+            {{ citas.length === 1 ? 'cita' : 'citas' }} 
+ 
+          </span> 
+ 
+        </div> 
+ 
+ 
+        <div class="appointments-list"> 
+ 
+          @for (cita of citas; track cita.id_cita) { 
+ 
+            <article class="appointment-card"> 
+ 
+              <!-- CABECERA --> 
+ 
+              <div class="appointment-top"> 
+ 
+                <div class="appointment-date"> 
+ 
+                  <div class="date-icon"> 
+                    📅 
+                  </div> 
+ 
+                  <div> 
+ 
+                    <span class="date-label"> 
+                      Fecha de atención 
+                    </span> 
+ 
+                    <strong> 
+                      {{ cita.fecha | date:'dd/MM/yyyy' }} 
+                    </strong> 
+ 
+                  </div> 
+ 
+                </div> 
+ 
+ 
+                <!-- ESTADO --> 
+ 
+                <div 
+                  class="status-badge" 
+                  [class.status-pending]="cita.estado_cita === 'Pendiente'" 
+                  [class.status-confirmed]="cita.estado_cita === 'Confirmada'" 
+                  [class.status-paid]="cita.estado_cita === 'Pagada'" 
+                  [class.status-attended]="cita.estado_cita === 'Atendida'" 
+                  [class.status-cancelled]="cita.estado_cita === 'Cancelada'" 
+                  [class.status-noshow]="cita.estado_cita === 'No_Asistio'" 
+                > 
+                  {{ cita.estado_cita }} 
+                </div> 
+ 
+              </div> 
+ 
+ 
+              <!-- INFORMACIÓN --> 
+ 
+              <div class="appointment-body"> 
+ 
+                <!-- HORA --> 
+ 
+                <div class="info-item"> 
+ 
+                  <span class="info-icon"> 
+                    🕐 
+                  </span> 
+ 
+                  <div> 
+ 
+                    <span class="info-label"> 
+                      Hora 
+                    </span> 
+ 
+                    <strong> 
+                      {{ cita.hora }} 
+                    </strong> 
+ 
+                  </div> 
+ 
+                </div> 
+ 
+ 
+                <!-- PACIENTE --> 
+ 
+                <div class="info-item patient-item"> 
+ 
+                  <span class="info-icon"> 
+                    👤 
+                  </span> 
+ 
+                  <div> 
+ 
+                    <span class="info-label"> 
+                      Paciente 
+                    </span> 
+ 
+                    <strong> 
+                      {{ cita.paciente || 'Paciente no disponible' }} 
+                    </strong> 
+ 
+                    @if (cita.dni_paciente) { 
+ 
+                      <small> 
+                        DNI: {{ cita.dni_paciente }} 
+                      </small> 
+ 
+                    } 
+ 
+                  </div> 
+ 
+                </div> 
+ 
+ 
+                <!-- MÉDICO --> 
+ 
+                <div class="info-item"> 
+ 
+                  <span class="info-icon"> 
+                    👨‍⚕️ 
+                  </span> 
+ 
+                  <div> 
+ 
+                    <span class="info-label"> 
+                      Médico 
+                    </span> 
+ 
+                    <strong> 
+                      {{ cita.medico || 'Doctor #' + cita.id_doctor }} 
+                    </strong> 
+ 
+                  </div> 
+ 
+                </div> 
+ 
+ 
+                <!-- CONSULTORIO --> 
+ 
+                <div class="info-item"> 
+ 
+                  <span class="info-icon"> 
+                    🏥 
+                  </span> 
+ 
+                  <div> 
+ 
+                    <span class="info-label"> 
+                      Consultorio 
+                    </span> 
+ 
+                    <strong> 
+                      {{ 
+                        cita.nombre_sala || 
+                        'Consultorio #' + cita.id_consultorio 
+                      }} 
+                    </strong> 
+ 
+                  </div> 
+ 
+                </div> 
+ 
+ 
+                <!-- COSTO --> 
+ 
+                <div class="info-item"> 
+ 
+                  <span class="info-icon"> 
+                    💰 
+                  </span> 
+ 
+                  <div> 
+ 
+                    <span class="info-label"> 
+                      Costo 
+                    </span> 
+ 
+                    <strong> 
+                      S/ {{ cita.costo | number:'1.2-2' }} 
+                    </strong> 
+ 
+                  </div> 
+ 
+                </div> 
+ 
+              </div> 
+ 
+ 
+              <!-- MOTIVO --> 
+ 
+              <div class="reason-box"> 
+ 
+                <span class="reason-label"> 
+                  Motivo de consulta 
+                </span> 
+ 
+                <p> 
+                  {{ cita.motivo_consulta || 'No especificado' }} 
+                </p> 
+ 
+              </div> 
+ 
+ 
+              <!-- BOTÓN CONFIRMAR --> 
+ 
+              @if (cita.estado_cita === 'Pendiente') { 
+ 
+                <div class="appointment-actions"> 
+ 
+                  <button 
+                    type="button" 
+                    class="confirm-appointment-button" 
+                    [disabled]="confirmandoCita === cita.id_cita" 
+                    (click)="confirmarCita(cita)" 
+                  > 
+ 
+                    @if (confirmandoCita === cita.id_cita) { 
+ 
+                      <span class="button-loader"></span> 
+ 
+                      Confirmando... 
+ 
+                    } @else { 
+ 
+                      ✓ Confirmar cita 
+ 
+                    } 
+ 
+                  </button> 
+ 
+                </div> 
+ 
+              } 
+              
+                            <!-- BOTÓN CONSTANCIA PDF -->
+
+              @if (cita.estado_cita !== 'Cancelada') {
+
+                <div class="appointment-actions appointment-actions--secondary">
+
+                  <button
+                    type="button"
+                    class="constancia-button"
+                    [disabled]="descargandoConstancia === cita.id_cita"
+                    (click)="descargarConstancia(cita)"
+                  >
+
+                    @if (descargandoConstancia === cita.id_cita) {
+
+                      <span class="button-loader button-loader--dark"></span>
+
+                      Generando PDF...
+
+                    } @else {
+
+                      ⬇ Descargar constancia
+
+                    }
+
+                  </button>
+
+                </div>
+
+              }
+ 
+              <!-- FOOTER --> 
+ 
+              <div class="appointment-footer"> 
+ 
+                <span> 
+                  ID de cita: #{{ cita.id_cita }} 
+                </span> 
+ 
+                <span class="footer-status"> 
+                  {{ cita.estado_cita }} 
+                </span> 
+ 
+              </div> 
+ 
+            </article> 
+ 
+          } 
+ 
+        </div> 
+ 
+      </section> 
+ 
+    } 
+ 
+  } 
+ 
+ 
+  <!-- ================================================= --> 
+  <!-- VISTA PACIENTE --> 
+  <!-- ================================================= --> 
+ 
+  @else { 
+ 
+    <section class="page-header"> 
+ 
+      <div class="header-info"> 
+ 
+        <span class="section-label"> 
+          HISTORIAL 
+        </span> 
+ 
+        <h1> 
+          Mis citas médicas 
+        </h1> 
+ 
+        <p> 
+          Consulta tus próximas y anteriores citas médicas. 
+        </p> 
+ 
+      </div> 
+ 
+      <button 
+        type="button" 
+        class="new-appointment-button" 
+        routerLink="/reservar-cita" 
+      > 
+        + Nueva cita 
+      </button> 
+ 
+    </section> 
+ 
+ 
+    <section class="summary-card"> 
+ 
+      <div class="summary-icon"> 
+        📋 
+      </div> 
+ 
+      <div class="summary-info"> 
+ 
+        <span> 
+          Total de citas 
+        </span> 
+ 
+        <strong> 
+          {{ citas.length }} 
+        </strong> 
+ 
+      </div> 
+ 
+    </section> 
+ 
+ 
+    @if (cargando) { 
+ 
+      <div class="state-container"> 
+ 
+        <div class="loader"></div> 
+ 
+        <p> 
+          Cargando citas... 
+        </p> 
+ 
+      </div> 
+ 
+    } 
+ 
+    @else if (error) { 
+ 
+      <div class="state-container error-state"> 
+ 
+        <div class="state-icon"> 
+          ⚠️ 
+        </div> 
+ 
+        <h3> 
+          No se pudieron cargar las citas 
+        </h3> 
+ 
+        <p> 
+          {{ error }} 
+        </p> 
+ 
+        <button 
+          type="button" 
+          class="retry-button" 
+          (click)="cargarCitas()" 
+        > 
+          Intentar nuevamente 
+        </button> 
+ 
+      </div> 
+ 
+    } 
+ 
+    @else if (citas.length === 0) { 
+ 
+      <div class="state-container empty-state"> 
+ 
+        <div class="state-icon"> 
+          📅 
+        </div> 
+ 
+        <h3> 
+          No tienes citas registradas 
+        </h3> 
+ 
+        <p> 
+          Cuando reserves una cita aparecerá aquí. 
+        </p> 
+ 
+      </div> 
+ 
+    } 
+ 
+    @else { 
+ 
+      <section class="appointments-section"> 
+ 
+        <div class="section-title"> 
+ 
+          <div> 
+ 
+            <span class="small-label"> 
+              HISTORIAL 
+            </span> 
+ 
+            <h2> 
+              Mis citas 
+            </h2> 
+ 
+          </div> 
+ 
+          <span class="appointment-count"> 
+ 
+            {{ citas.length }} 
+ 
+            {{ citas.length === 1 ? 'cita' : 'citas' }} 
+ 
+          </span> 
+ 
+        </div> 
+ 
+ 
+        <div class="appointments-list"> 
+ 
+          @for (cita of citas; track cita.id_cita) { 
+ 
+            <article class="appointment-card"> 
+ 
+              <div class="appointment-top"> 
+ 
+                <div class="appointment-date"> 
+ 
+                  <div class="date-icon"> 
+                    📅 
+                  </div> 
+ 
+                  <div> 
+ 
+                    <span class="date-label"> 
+                      Fecha 
+                    </span> 
+ 
+                    <strong> 
+                      {{ cita.fecha | date:'dd/MM/yyyy' }} 
+                    </strong> 
+ 
+                  </div> 
+ 
+                </div> 
+ 
+ 
+                <div 
+                  class="status-badge" 
+                  [class.status-pending]="cita.estado_cita === 'Pendiente'" 
+                  [class.status-confirmed]="cita.estado_cita === 'Confirmada'" 
+                  [class.status-paid]="cita.estado_cita === 'Pagada'" 
+                  [class.status-attended]="cita.estado_cita === 'Atendida'" 
+                  [class.status-cancelled]="cita.estado_cita === 'Cancelada'" 
+                  [class.status-noshow]="cita.estado_cita === 'No_Asistio'" 
+                > 
+                  {{ cita.estado_cita }} 
+                </div> 
+ 
+              </div> 
+ 
+ 
+              <div class="appointment-body"> 
+ 
+                <div class="info-item"> 
+ 
+                  <span class="info-icon"> 
+                    🕐 
+                  </span> 
+ 
+                  <div> 
+ 
+                    <span class="info-label"> 
+                      Hora 
+                    </span> 
+ 
+                    <strong> 
+                      {{ cita.hora }} 
+                    </strong> 
+ 
+                  </div> 
+ 
+                </div> 
+ 
+ 
+                <div class="info-item"> 
+ 
+                  <span class="info-icon"> 
+                    👨‍⚕️ 
+                  </span> 
+ 
+                  <div> 
+ 
+                    <span class="info-label"> 
+                      Médico 
+                    </span> 
+ 
+                    <strong> 
+                      {{ cita.medico || 'Doctor #' + cita.id_doctor }} 
+                    </strong> 
+ 
+                  </div> 
+ 
+                </div> 
+ 
+ 
+                <div class="info-item"> 
+ 
+                  <span class="info-icon"> 
+                    🏥 
+                  </span> 
+ 
+                  <div> 
+ 
+                    <span class="info-label"> 
+                      Consultorio 
+                    </span> 
+ 
+                    <strong> 
+                      {{ 
+                        cita.nombre_sala || 
+                        'Consultorio #' + cita.id_consultorio 
+                      }} 
+                    </strong> 
+ 
+                  </div> 
+ 
+                </div> 
+ 
+ 
+                <div class="info-item"> 
+ 
+                  <span class="info-icon"> 
+                    💰 
+                  </span> 
+ 
+                  <div> 
+ 
+                    <span class="info-label"> 
+                      Costo 
+                    </span> 
+ 
+                    <strong> 
+                      S/ {{ cita.costo | number:'1.2-2' }} 
+                    </strong> 
+ 
+                  </div> 
+ 
+                </div> 
+ 
+              </div> 
+ 
+ 
+              <div class="reason-box"> 
+ 
+                <span class="reason-label"> 
+                  Motivo de consulta 
+                </span> 
+ 
+                <p> 
+                  {{ cita.motivo_consulta || 'No especificado' }} 
+                </p> 
+ 
+              </div> 
+ 
+ 
+              <div class="appointment-footer"> 
+ 
+                <span> 
+                  ID de cita: #{{ cita.id_cita }} 
+                </span> 
+ 
+                <span class="footer-status"> 
+                  {{ cita.estado_cita }} 
+                </span> 
+ 
+              </div> 
+ 
+            </article> 
+ 
+          } 
+ 
+        </div> 
+ 
+      </section> 
+ 
+    } 
+ 
+  } 
+ 
+</div> 
+ 
+ 

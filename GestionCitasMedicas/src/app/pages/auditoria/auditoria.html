@@ -1,0 +1,362 @@
+
+<main class="auditoria-page">
+
+  <section class="encabezado">
+    <div class="encabezado-texto">
+      <span class="etiqueta-superior">SEGURIDAD Y CONTROL</span>
+      <h1>Auditoría del sistema</h1>
+      <p>Consulta el historial de cambios de estado de las citas médicas.</p>
+    </div>
+
+    <button
+      type="button"
+      class="btn-actualizar"
+      (click)="listarAuditorias()"
+      [disabled]="cargando"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20 7v5h-5M4 17v-5h5"></path>
+        <path d="M6.1 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 11.9-3"></path>
+      </svg>
+      {{ cargando ? 'Actualizando...' : 'Actualizar' }}
+    </button>
+  </section>
+
+  <section class="estadisticas">
+    <article class="tarjeta-estadistica">
+      <div class="icono-estadistica icono-azul">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path>
+        </svg>
+      </div>
+      <div>
+        <span class="estadistica-titulo">Total de registros</span>
+        <strong>{{ totalAuditorias }}</strong>
+        <small>Movimientos registrados</small>
+      </div>
+    </article>
+
+    <article class="tarjeta-estadistica">
+      <div class="icono-estadistica icono-verde">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+          <path d="M16 3v4M8 3v4M3 10h18"></path>
+        </svg>
+      </div>
+      <div>
+        <span class="estadistica-titulo">Actividad de hoy</span>
+        <strong>{{ auditoriasHoy }}</strong>
+        <small>Registros del día actual</small>
+      </div>
+    </article>
+
+    <article class="tarjeta-estadistica">
+      <div class="icono-estadistica icono-morado">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+      </div>
+      <div>
+        <span class="estadistica-titulo">Usuarios involucrados</span>
+        <strong>{{ totalUsuarios }}</strong>
+        <small>Usuarios con actividad registrada</small>
+      </div>
+    </article>
+
+    <article class="tarjeta-estadistica">
+      <div class="icono-estadistica icono-naranja">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="17" rx="2"></rect>
+          <path d="M16 2v4M8 2v4M3 10h18M8 14h3M8 17h6"></path>
+        </svg>
+      </div>
+      <div>
+        <span class="estadistica-titulo">Citas afectadas</span>
+        <strong>{{ totalCitasAfectadas }}</strong>
+        <small>Citas con cambios registrados</small>
+      </div>
+    </article>
+  </section>
+
+  <section class="panel-historial">
+
+    <div class="panel-titulo">
+      <div>
+        <h2>Historial de actividad</h2>
+        <p>Revisa quién realizó cada cambio y cuándo ocurrió.</p>
+      </div>
+
+      <span class="contador-registros">
+        {{ auditoriasFiltradas.length }}
+        {{ auditoriasFiltradas.length === 1 ? 'registro' : 'registros' }}
+      </span>
+    </div>
+
+    <div class="filtros">
+      <div class="campo campo-busqueda">
+        <label for="buscarAuditoria">Buscar en el historial</label>
+        <div class="input-con-icono">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-4-4"></path>
+          </svg>
+          <input
+            id="buscarAuditoria"
+            type="text"
+            [(ngModel)]="terminoBusqueda"
+            placeholder="Usuario, estado o código..."
+          />
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="filtroCita">ID de cita</label>
+        <input
+          id="filtroCita"
+          type="number"
+          min="1"
+          [(ngModel)]="filtroCita"
+          placeholder="Ej. 12"
+        />
+      </div>
+
+      <div class="campo">
+        <label for="filtroUsuario">ID de usuario</label>
+        <select id="filtroUsuario" [(ngModel)]="filtroUsuario">
+          <option value="">Todos los usuarios</option>
+          <option
+            *ngFor="let usuario of auditorias"
+            [value]="usuario.id_usuario_cambio"
+            [disabled]="usuario.id_usuario_cambio === null"
+          >
+            {{ usuario.id_usuario_cambio }} — {{ obtenerNombreUsuario(usuario) }}
+          </option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="fechaDesde">Desde</label>
+        <input id="fechaDesde" type="date" [(ngModel)]="fechaDesde" />
+      </div>
+
+      <div class="campo">
+        <label for="fechaHasta">Hasta</label>
+        <input id="fechaHasta" type="date" [(ngModel)]="fechaHasta" />
+      </div>
+
+      <button type="button" class="btn-limpiar" (click)="limpiarFiltros()">
+        Limpiar filtros
+      </button>
+    </div>
+
+    <div *ngIf="mensaje" class="mensaje" [ngClass]="'mensaje-' + tipoMensaje">
+      {{ mensaje }}
+    </div>
+
+    <div *ngIf="cargando" class="estado-carga">
+      <span class="spinner"></span>
+      <p>Cargando historial de auditoría...</p>
+    </div>
+
+    <div
+      *ngIf="!cargando && !mensaje && auditoriasFiltradas.length === 0"
+      class="estado-vacio"
+    >
+      <div class="vacio-icono">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-4-4"></path>
+        </svg>
+      </div>
+      <h3>No se encontraron registros</h3>
+      <p>
+        No hay movimientos que coincidan con los filtros seleccionados.
+        Prueba con otros criterios de búsqueda.
+      </p>
+      <button type="button" class="btn-secundario" (click)="limpiarFiltros()">
+        Quitar filtros
+      </button>
+    </div>
+
+    <div class="tabla-contenedor" *ngIf="!cargando && auditoriasFiltradas.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>REGISTRO</th>
+            <th>CITA</th>
+            <th>USUARIO RESPONSABLE</th>
+            <th>ESTADO ANTERIOR</th>
+            <th>ESTADO NUEVO</th>
+            <th>FECHA Y HORA</th>
+            <th>DETALLE</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let item of auditoriasFiltradas">
+            <td>
+              <span class="id-registro">#{{ item.id_auditoria }}</span>
+            </td>
+
+            <td>
+              <span class="id-cita">Cita #{{ item.id_cita }}</span>
+            </td>
+
+            <td>
+              <div class="usuario-celda">
+                <span class="avatar-usuario">
+                  {{ obtenerNombreUsuario(item).charAt(0).toUpperCase() }}
+                </span>
+                <div>
+                  <strong>{{ obtenerNombreUsuario(item) }}</strong>
+                  <small>
+                    {{ item.id_usuario_cambio !== null
+                      ? 'ID: ' + item.id_usuario_cambio
+                      : 'Sin usuario asociado' }}
+                  </small>
+                </div>
+              </div>
+            </td>
+
+            <td>
+              <span class="etiqueta-estado" [ngClass]="claseEstado(item.estado_anterior)">
+                {{ obtenerEstado(item.estado_anterior) }}
+              </span>
+            </td>
+
+            <td>
+              <span class="etiqueta-estado" [ngClass]="claseEstado(item.estado_nuevo)">
+                {{ obtenerEstado(item.estado_nuevo) }}
+              </span>
+            </td>
+
+            <td>
+              <span class="fecha-tabla">{{ formatearFecha(item.fecha_cambio) }}</span>
+            </td>
+
+            <td>
+              <button
+                type="button"
+                class="btn-detalle"
+                (click)="verDetalle(item)"
+                [attr.aria-label]="'Ver detalle del registro ' + item.id_auditoria"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="M12 11v5M12 8h.01"></path>
+                </svg>
+                Ver
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="panel-pie" *ngIf="!cargando && auditoriasFiltradas.length > 0">
+      <span>
+        Mostrando {{ auditoriasFiltradas.length }} de {{ totalAuditorias }} registros.
+      </span>
+      <span class="solo-lectura">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="4" y="10" width="16" height="11" rx="2"></rect>
+          <path d="M8 10V7a4 4 0 1 1 8 0v3"></path>
+        </svg>
+        Historial de solo lectura
+      </span>
+    </footer>
+  </section>
+</main>
+
+<!-- MODAL DE DETALLE -->
+<div
+  class="modal-fondo"
+  *ngIf="mostrandoDetalle && auditoriaSeleccionada"
+  (click)="cerrarDetalle()"
+>
+  <section
+    class="modal-detalle"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tituloDetalle"
+    (click)="$event.stopPropagation()"
+  >
+    <header class="modal-encabezado">
+      <div>
+        <span class="etiqueta-superior">INFORMACIÓN DEL REGISTRO</span>
+        <h2 id="tituloDetalle">Detalle de auditoría</h2>
+        <p>Registro #{{ auditoriaSeleccionada.id_auditoria }}</p>
+      </div>
+
+      <button
+        type="button"
+        class="btn-cerrar"
+        aria-label="Cerrar detalle"
+        (click)="cerrarDetalle()"
+      >
+        &times;
+      </button>
+    </header>
+
+    <div class="modal-contenido">
+      <div class="detalle-item">
+        <span>ID de auditoría</span>
+        <strong>#{{ auditoriaSeleccionada.id_auditoria }}</strong>
+      </div>
+
+      <div class="detalle-item">
+        <span>Cita relacionada</span>
+        <strong>#{{ auditoriaSeleccionada.id_cita }}</strong>
+      </div>
+
+      <div class="detalle-item">
+        <span>Usuario responsable</span>
+        <strong>{{ obtenerNombreUsuario(auditoriaSeleccionada) }}</strong>
+      </div>
+
+      <div class="detalle-item">
+        <span>ID de usuario</span>
+        <strong>{{ auditoriaSeleccionada.id_usuario_cambio ?? 'No disponible' }}</strong>
+      </div>
+
+      <div class="detalle-item">
+        <span>Fecha y hora del cambio</span>
+        <strong>{{ formatearFecha(auditoriaSeleccionada.fecha_cambio) }}</strong>
+      </div>
+
+      <div class="cambio-estados">
+        <div class="estado-detalle">
+          <span>Estado anterior</span>
+          <span
+            class="etiqueta-estado"
+            [ngClass]="claseEstado(auditoriaSeleccionada.estado_anterior)"
+          >
+            {{ obtenerEstado(auditoriaSeleccionada.estado_anterior) }}
+          </span>
+        </div>
+
+        <svg class="flecha-cambio" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6"></path>
+        </svg>
+
+        <div class="estado-detalle">
+          <span>Estado nuevo</span>
+          <span
+            class="etiqueta-estado"
+            [ngClass]="claseEstado(auditoriaSeleccionada.estado_nuevo)"
+          >
+            {{ obtenerEstado(auditoriaSeleccionada.estado_nuevo) }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <footer class="modal-pie">
+      <button type="button" class="btn-secundario" (click)="cerrarDetalle()">
+        Cerrar
+      </button>
+    </footer>
+  </section>
+</div>

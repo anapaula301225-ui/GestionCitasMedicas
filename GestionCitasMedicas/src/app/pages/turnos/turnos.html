@@ -1,0 +1,978 @@
+
+<div class="turnos-container">
+
+  <!-- ENCABEZADO -->
+
+  <div class="page-header">
+
+    <div class="header-info">
+      <span class="header-label">ATENCIÓN MÉDICA</span>
+
+      <h1>
+        @if (rolUsuario === 'PACIENTE' || rolUsuario === 'CLIENTE') {
+          Mis turnos
+        } @else if (
+          rolUsuario === 'MEDICO' ||
+          rolUsuario === 'MÉDICO' ||
+          rolUsuario === 'DOCTOR'
+        ) {
+          Gestión de turnos
+        } @else if (rolUsuario === 'ADMIN' || rolUsuario === 'SUPERADMIN') {
+          Administración de turnos
+        }
+      </h1>
+
+      <p>
+        @if (rolUsuario === 'PACIENTE' || rolUsuario === 'CLIENTE') {
+          Consulta el estado y avance de tu turno médico.
+        } @else if (
+          rolUsuario === 'MEDICO' ||
+          rolUsuario === 'MÉDICO' ||
+          rolUsuario === 'DOCTOR'
+        ) {
+          Consulta y gestiona los turnos de tus pacientes.
+        } @else if (rolUsuario === 'ADMIN' || rolUsuario === 'SUPERADMIN') {
+          Consulta y administra todos los turnos del policlínico.
+        }
+      </p>
+    </div>
+
+    <button
+      class="btn-recargar"
+      type="button"
+      (click)="recargar()"
+      [disabled]="cargando"
+    >
+      🔄 Actualizar
+    </button>
+
+  </div>
+
+  <!-- CARGANDO -->
+
+  @if (cargando) {
+
+    <div class="estado-pagina">
+
+      <div class="spinner"></div>
+
+      <h3>Cargando turnos...</h3>
+
+      <p>
+        Estamos consultando la información de atención.
+      </p>
+
+    </div>
+
+  }
+
+  <!-- ERROR -->
+
+  @if (!cargando && error) {
+
+    <div class="mensaje-error">
+
+      <div class="error-icon">⚠️</div>
+
+      <div>
+        <strong>No se pudieron cargar los turnos</strong>
+        <p>{{ error }}</p>
+      </div>
+
+      <button
+        type="button"
+        class="btn-reintentar"
+        (click)="recargar()"
+      >
+        Reintentar
+      </button>
+
+    </div>
+
+  }
+
+  <!-- ===================================================== -->
+  <!-- VISTA PACIENTE -->
+  <!-- ===================================================== -->
+
+  @if (
+    !cargando &&
+    !error &&
+    (rolUsuario === 'PACIENTE' || rolUsuario === 'CLIENTE')
+  ) {
+
+    @if (turnos.length === 0) {
+
+      <div class="estado-pagina vacio">
+
+        <div class="empty-icon">🎫</div>
+
+        <h3>No tienes turnos registrados</h3>
+
+        <p>
+          Cuando tengas una cita con turno asignado,
+          aparecerá aquí.
+        </p>
+
+        <a
+          routerLink="/reservar-cita"
+          class="btn-principal"
+        >
+          📅 Reservar una cita
+        </a>
+
+      </div>
+
+    }
+
+    @if (turnos.length > 0) {
+
+      <!-- TURNO ACTUAL -->
+
+      @if (turnoActual) {
+
+        <section class="turno-actual">
+
+          <div class="turno-actual-header">
+
+            <div>
+              <span class="section-label">
+                TU TURNO ACTUAL
+              </span>
+
+              <h2>
+                Grupo {{ turnoActual.grupo }}
+              </h2>
+            </div>
+
+            <span
+              class="estado-badge"
+              [ngClass]="obtenerClaseEstado(turnoActual.estado)"
+            >
+              {{ obtenerIconoEstado(turnoActual.estado) }}
+              {{ obtenerTextoEstado(turnoActual.estado) }}
+            </span>
+
+          </div>
+
+          <div class="numero-turno">
+
+            <span>Número de turno</span>
+
+            <strong>
+              {{ turnoActual.numero_turno }}
+            </strong>
+
+          </div>
+
+          <div class="turno-info-grid">
+
+            <div class="info-item">
+
+              <span class="info-label">
+                📍 Posición en cola
+              </span>
+
+              <strong>
+                @if (turnoActual.posicion_cola !== null) {
+                  {{ turnoActual.posicion_cola }}
+                } @else {
+                  -
+                }
+              </strong>
+
+            </div>
+
+            <div class="info-item">
+
+              <span class="info-label">
+                📅 Fecha
+              </span>
+
+              <strong>
+                {{ formatearFecha(turnoActual.fecha_turno) }}
+              </strong>
+
+            </div>
+
+            <div class="info-item">
+
+              <span class="info-label">
+                🕐 Hora de cita
+              </span>
+
+              <strong>
+                {{ formatearHora(turnoActual.hora_cita) }}
+              </strong>
+
+            </div>
+
+          </div>
+
+          <!-- PROGRESO -->
+
+          <div class="progreso-turno">
+
+            <div
+              class="progreso-item"
+              [class.activo]="esEstadoActivo(turnoActual.estado)"
+            >
+
+              <div class="progreso-circulo">1</div>
+              <span>Pendiente</span>
+
+            </div>
+
+            <div class="progreso-linea"></div>
+
+            <div
+              class="progreso-item"
+              [class.activo]="
+                turnoActual.estado === 'EN_ESPERA' ||
+                turnoActual.estado === 'PROXIMO' ||
+                turnoActual.estado === 'LLAMANDO' ||
+                turnoActual.estado === 'EN_TELETRIAJE' ||
+                turnoActual.estado === 'ATENDIDO'
+              "
+            >
+
+              <div class="progreso-circulo">2</div>
+              <span>En espera</span>
+
+            </div>
+
+            <div class="progreso-linea"></div>
+
+            <div
+              class="progreso-item"
+              [class.activo]="
+                turnoActual.estado === 'PROXIMO' ||
+                turnoActual.estado === 'LLAMANDO' ||
+                turnoActual.estado === 'EN_TELETRIAJE' ||
+                turnoActual.estado === 'ATENDIDO'
+              "
+            >
+
+              <div class="progreso-circulo">3</div>
+              <span>Próximo</span>
+
+            </div>
+
+            <div class="progreso-linea"></div>
+
+            <div
+              class="progreso-item"
+              [class.activo]="
+                turnoActual.estado === 'LLAMANDO' ||
+                turnoActual.estado === 'EN_TELETRIAJE' ||
+                turnoActual.estado === 'ATENDIDO'
+              "
+            >
+
+              <div class="progreso-circulo">4</div>
+              <span>Llamando</span>
+
+            </div>
+
+            <div class="progreso-linea"></div>
+
+            <div
+              class="progreso-item"
+              [class.activo]="
+                turnoActual.estado === 'EN_TELETRIAJE' ||
+                turnoActual.estado === 'ATENDIDO'
+              "
+            >
+
+              <div class="progreso-circulo">5</div>
+              <span>Teletriaje</span>
+
+            </div>
+
+            <div class="progreso-linea"></div>
+
+            <div
+              class="progreso-item"
+              [class.activo]="turnoActual.estado === 'ATENDIDO'"
+            >
+
+              <div class="progreso-circulo">6</div>
+              <span>Atendido</span>
+
+            </div>
+
+          </div>
+
+          <!-- MENSAJE SEGÚN ESTADO -->
+
+          <div class="mensaje-turno">
+
+            @if (turnoActual.estado === 'PENDIENTE') {
+              <div>
+                ⏳ Tu turno está pendiente de ser puesto
+                en espera.
+              </div>
+            }
+
+            @if (turnoActual.estado === 'EN_ESPERA') {
+              <div>
+                🕐 Estás en la cola de atención.
+                Por favor, permanece atento.
+              </div>
+            }
+
+            @if (turnoActual.estado === 'PROXIMO') {
+              <div>
+                🔜 Tu turno está próximo.
+                Prepárate para la atención.
+              </div>
+            }
+
+            @if (turnoActual.estado === 'LLAMANDO') {
+              <div>
+                📢 ¡Es tu turno!
+                El personal médico te está llamando.
+              </div>
+            }
+
+            @if (turnoActual.estado === 'EN_TELETRIAJE') {
+              <div>
+                💻 Tu teletriaje está en proceso.
+              </div>
+            }
+
+            @if (turnoActual.estado === 'ATENDIDO') {
+              <div>
+                ✅ Tu atención ha sido completada.
+              </div>
+            }
+
+          </div>
+
+          <!-- DATOS DE CITA -->
+
+          <div class="datos-cita">
+
+            <h3>Información de tu cita</h3>
+
+            <div class="datos-cita-grid">
+
+              <div>
+                <span>Médico</span>
+                <strong>{{ turnoActual.medico }}</strong>
+              </div>
+
+              <div>
+                <span>Especialidad</span>
+                <strong>{{ turnoActual.especialidad }}</strong>
+              </div>
+
+              <div>
+                <span>Fecha</span>
+                <strong>
+                  {{ formatearFecha(turnoActual.fecha_cita) }}
+                </strong>
+              </div>
+
+              <div>
+                <span>Hora</span>
+                <strong>
+                  {{ formatearHora(turnoActual.hora_cita) }}
+                </strong>
+              </div>
+
+              <div class="motivo">
+                <span>Motivo de consulta</span>
+                <strong>
+                  {{ turnoActual.motivo_consulta || 'No registrado' }}
+                </strong>
+              </div>
+
+            </div>
+
+          </div>
+
+        </section>
+
+      }
+
+      <!-- HISTORIAL DE TURNOS DEL PACIENTE -->
+
+      <section class="historial-turnos">
+
+        <div class="section-title">
+
+          <div>
+            <span class="section-label">HISTORIAL</span>
+            <h2>Mis turnos registrados</h2>
+          </div>
+
+          <span class="contador">
+            {{ turnos.length }} turno(s)
+          </span>
+
+        </div>
+
+        <div class="turnos-lista">
+
+          @for (turno of turnos; track turno.id_turno) {
+
+            <article class="turno-card">
+
+              <div class="turno-card-numero">
+
+                <span>Grupo {{ turno.grupo }}</span>
+
+                <strong>{{ turno.numero_turno }}</strong>
+
+              </div>
+
+              <div class="turno-card-info">
+
+                <h3>{{ turno.especialidad }}</h3>
+
+                <p>👨‍⚕️ {{ turno.medico }}</p>
+
+                <p>
+                  📅 {{ formatearFecha(turno.fecha_turno) }}
+                  &nbsp; • &nbsp;
+                  🕐 {{ formatearHora(turno.hora_cita) }}
+                </p>
+
+              </div>
+
+              <div class="turno-card-estado">
+
+                <span
+                  class="estado-badge"
+                  [ngClass]="obtenerClaseEstado(turno.estado)"
+                >
+                  {{ obtenerIconoEstado(turno.estado) }}
+                  {{ obtenerTextoEstado(turno.estado) }}
+                </span>
+
+                @if (turno.posicion_cola !== null) {
+                  <small>
+                    Posición: {{ turno.posicion_cola }}
+                  </small>
+                }
+
+              </div>
+
+            </article>
+
+          }
+
+        </div>
+
+      </section>
+
+    }
+
+  }
+
+  <!-- ===================================================== -->
+  <!-- VISTA MÉDICO / ADMIN -->
+  <!-- ===================================================== -->
+
+  @if (
+    !cargando &&
+    !error &&
+    (
+      rolUsuario === 'ADMIN' ||
+      rolUsuario === 'SUPERADMIN' ||
+      rolUsuario === 'MEDICO' ||
+      rolUsuario === 'MÉDICO' ||
+      rolUsuario === 'DOCTOR'
+    )
+  ) {
+
+    <!-- RESUMEN -->
+
+    <section class="resumen-turnos">
+
+      <div class="resumen-card">
+
+        <span class="resumen-icon">🎫</span>
+
+        <div>
+          <span>Total de turnos</span>
+          <strong>{{ turnos.length }}</strong>
+        </div>
+
+      </div>
+
+      <div class="resumen-card">
+
+        <span class="resumen-icon">🕐</span>
+
+        <div>
+          <span>Activos</span>
+          <strong>{{ obtenerCantidadActivos() }}</strong>
+        </div>
+
+      </div>
+
+      <div class="resumen-card">
+
+        <span class="resumen-icon">✅</span>
+
+        <div>
+          <span>Atendidos</span>
+          <strong>{{ obtenerCantidadAtendidos() }}</strong>
+        </div>
+
+      </div>
+
+      <div class="resumen-card">
+
+        <span class="resumen-icon">🚫</span>
+
+        <div>
+          <span>Cancelados</span>
+          <strong>{{ obtenerCantidadCancelados() }}</strong>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- SIN TURNOS -->
+
+    @if (turnos.length === 0) {
+
+      <div class="estado-pagina vacio">
+
+        <div class="empty-icon">🎫</div>
+
+        <h3>No hay turnos registrados</h3>
+
+        <p>
+          Actualmente no existen turnos disponibles
+          para mostrar.
+        </p>
+
+      </div>
+
+    }
+
+    <!-- TABLA -->
+
+    @if (turnos.length > 0) {
+
+      <section class="gestion-turnos">
+
+        <div class="section-title">
+
+          <div>
+            <span class="section-label">
+              @if (rolUsuario === 'ADMIN' || rolUsuario === 'SUPERADMIN') {
+                ADMINISTRACIÓN
+              } @else {
+                ATENCIÓN MÉDICA
+              }
+            </span>
+
+            <h2>Turnos registrados</h2>
+          </div>
+
+          <span class="contador">
+            {{ turnos.length }} turno(s)
+          </span>
+
+        </div>
+
+        <div class="tabla-wrapper">
+
+          <table class="tabla-turnos">
+
+            <thead>
+              <tr>
+                <th>Turno</th>
+                <th>Paciente</th>
+
+                @if (rolUsuario === 'ADMIN' || rolUsuario === 'SUPERADMIN') {
+                  <th>Médico</th>
+                }
+
+                <th>Fecha</th>
+                <th>Hora</th>
+                <th>Especialidad</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              @for (turno of turnos; track turno.id_turno) {
+
+                <tr>
+
+                  <td>
+                    <div class="tabla-turno">
+                      <strong>{{ turno.numero_turno }}</strong>
+                      <small>Grupo {{ turno.grupo }}</small>
+                    </div>
+                  </td>
+
+                  <td>
+                    <strong>{{ turno.paciente }}</strong>
+                  </td>
+
+                  @if (rolUsuario === 'ADMIN' || rolUsuario === 'SUPERADMIN') {
+                    <td>{{ turno.medico }}</td>
+                  }
+
+                  <td>
+                    {{ formatearFecha(turno.fecha_turno) }}
+                  </td>
+
+                  <td>
+                    {{ formatearHora(turno.hora_cita) }}
+                  </td>
+
+                  <td>{{ turno.especialidad }}</td>
+
+                  <td>
+                    <span
+                      class="estado-badge"
+                      [ngClass]="obtenerClaseEstado(turno.estado)"
+                    >
+                      {{ obtenerIconoEstado(turno.estado) }}
+                      {{ obtenerTextoEstado(turno.estado) }}
+                    </span>
+                  </td>
+
+                  <!-- ACCIONES -->
+
+                  <td>
+
+                    <div class="acciones-turno">
+
+                      @if (turno.estado === 'PENDIENTE') {
+
+                        <button
+                          type="button"
+                          class="btn-accion btn-espera"
+                          title="Poner en espera"
+                          (click)="cambiarEstado(turno, 'espera')"
+                        >
+                          🕐 Espera
+                        </button>
+
+                      }
+
+                      @if (turno.estado === 'EN_ESPERA') {
+
+                        <button
+                          type="button"
+                          class="btn-accion btn-proximo"
+                          title="Marcar como próximo"
+                          (click)="cambiarEstado(turno, 'proximo')"
+                        >
+                          🔜 Próximo
+                        </button>
+
+                        <button
+                          type="button"
+                          class="btn-accion btn-llamar"
+                          title="Llamar paciente"
+                          (click)="cambiarEstado(turno, 'llamar')"
+                        >
+                          📢 Llamar
+                        </button>
+
+                      }
+
+                      @if (turno.estado === 'PROXIMO') {
+
+                        <button
+                          type="button"
+                          class="btn-accion btn-llamar"
+                          title="Llamar paciente"
+                          (click)="cambiarEstado(turno, 'llamar')"
+                        >
+                          📢 Llamar
+                        </button>
+
+                      }
+
+                      @if (turno.estado === 'LLAMANDO') {
+
+                        <button
+                          type="button"
+                          class="btn-accion btn-teletriaje"
+                          title="Iniciar teletriaje"
+                          (click)="cambiarEstado(turno, 'teletriaje')"
+                        >
+                          💻 Teletriaje
+                        </button>
+
+                      }
+
+                      @if (turno.estado === 'EN_TELETRIAJE') {
+
+                        @if (
+                          rolUsuario === 'MEDICO' ||
+                          rolUsuario === 'MÉDICO' ||
+                          rolUsuario === 'DOCTOR'
+                        ) {
+
+                          <button
+                            type="button"
+                            class="btn-accion btn-atender"
+                            title="Registrar atención médica"
+                            (click)="abrirFormularioAtencion(turno)"
+                          >
+                            📝 Registrar atención
+                          </button>
+
+                        } @else {
+
+                          <span class="texto-pendiente-atencion">
+                            Atención pendiente del médico
+                          </span>
+
+                        }
+
+                      }
+
+                      @if (
+                        turno.estado !== 'ATENDIDO' &&
+                        turno.estado !== 'CANCELADO' &&
+                        turno.estado !== 'NO_ASISTIO'
+                      ) {
+
+                        <button
+                          type="button"
+                          class="btn-accion btn-no-asistio"
+                          title="Marcar como no asistió"
+                          (click)="cambiarEstado(turno, 'no-asistio')"
+                        >
+                          ❌ No asistió
+                        </button>
+
+                        <button
+                          type="button"
+                          class="btn-accion btn-cancelar"
+                          title="Cancelar turno"
+                          (click)="cambiarEstado(turno, 'cancelar')"
+                        >
+                          🚫 Cancelar
+                        </button>
+
+                      }
+
+                    </div>
+
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </section>
+
+    }
+
+  }
+
+  <!-- ===================================================== -->
+  <!-- MODAL: REGISTRAR ATENCIÓN MÉDICA -->
+  <!-- ===================================================== -->
+
+  @if (mostrarFormularioAtencion && turnoSeleccionado) {
+
+    <div class="modal-atencion-overlay">
+
+      <section
+        class="modal-atencion"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-modal-atencion"
+      >
+
+        <div class="modal-atencion-header">
+
+          <div>
+            <span class="section-label">ATENCIÓN MÉDICA</span>
+
+            <h2 id="titulo-modal-atencion">
+              Registrar atención
+            </h2>
+
+            <p>
+              Completa la información clínica del paciente.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            class="btn-cerrar-modal"
+            (click)="cerrarFormularioAtencion()"
+            [disabled]="guardandoAtencion"
+            aria-label="Cerrar formulario"
+          >
+            ✕
+          </button>
+
+        </div>
+
+        <!-- DATOS DEL PACIENTE -->
+
+        <div class="atencion-datos-paciente">
+
+          <div>
+            <span>Paciente</span>
+            <strong>{{ turnoSeleccionado.paciente }}</strong>
+          </div>
+
+          <div>
+            <span>Número de turno</span>
+            <strong>
+              {{ turnoSeleccionado.numero_turno }}
+              · Grupo {{ turnoSeleccionado.grupo }}
+            </strong>
+          </div>
+
+          <div>
+            <span>Especialidad</span>
+            <strong>{{ turnoSeleccionado.especialidad }}</strong>
+          </div>
+
+          <div>
+            <span>Fecha de cita</span>
+            <strong>
+              {{ formatearFecha(turnoSeleccionado.fecha_cita) }}
+              · {{ formatearHora(turnoSeleccionado.hora_cita) }}
+            </strong>
+          </div>
+
+          <div class="atencion-motivo">
+            <span>Motivo de consulta</span>
+            <strong>
+              {{ turnoSeleccionado.motivo_consulta || 'No registrado' }}
+            </strong>
+          </div>
+
+        </div>
+
+        <!-- FORMULARIO -->
+
+        <form
+          class="formulario-atencion"
+          (ngSubmit)="guardarAtencion()"
+        >
+
+          <div class="campo-atencion">
+
+            <label for="diagnostico">
+              Diagnóstico
+              <span class="campo-obligatorio">*</span>
+            </label>
+
+            <textarea
+              id="diagnostico"
+              name="diagnostico"
+              [(ngModel)]="diagnostico"
+              placeholder="Escribe el diagnóstico médico..."
+              rows="4"
+              required
+              minlength="2"
+              [disabled]="guardandoAtencion"
+            ></textarea>
+
+            <small>
+              Este campo es obligatorio.
+            </small>
+
+          </div>
+
+          <div class="campo-atencion">
+
+            <label for="tratamiento">
+              Tratamiento
+              <span class="campo-opcional">Opcional</span>
+            </label>
+
+            <textarea
+              id="tratamiento"
+              name="tratamiento"
+              [(ngModel)]="tratamiento"
+              placeholder="Indica el tratamiento recomendado..."
+              rows="3"
+              [disabled]="guardandoAtencion"
+            ></textarea>
+
+          </div>
+
+          <div class="campo-atencion">
+
+            <label for="observacionesMedicas">
+              Observaciones médicas
+              <span class="campo-opcional">Opcional</span>
+            </label>
+
+            <textarea
+              id="observacionesMedicas"
+              name="observacionesMedicas"
+              [(ngModel)]="observacionesMedicas"
+              placeholder="Agrega observaciones adicionales..."
+              rows="3"
+              [disabled]="guardandoAtencion"
+            ></textarea>
+
+          </div>
+
+          @if (errorAtencion) {
+
+            <div class="error-atencion">
+              ⚠️ {{ errorAtencion }}
+            </div>
+
+          }
+
+          <div class="acciones-formulario-atencion">
+
+            <button
+              type="button"
+              class="btn-cancelar-atencion"
+              (click)="cerrarFormularioAtencion()"
+              [disabled]="guardandoAtencion"
+            >
+              Cancelar
+            </button>
+
+            <button
+              type="submit"
+              class="btn-guardar-atencion"
+              [disabled]="guardandoAtencion || !diagnostico.trim()"
+            >
+
+              @if (guardandoAtencion) {
+                <span class="spinner-boton"></span>
+                Guardando...
+              } @else {
+                💾 Guardar atención
+              }
+
+            </button>
+
+          </div>
+
+        </form>
+
+      </section>
+
+    </div>
+
+  }
+
+</div>

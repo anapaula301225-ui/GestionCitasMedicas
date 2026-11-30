@@ -1,0 +1,324 @@
+
+<main class="perfil-page">
+
+  <!-- ENCABEZADO -->
+  <section class="perfil-encabezado">
+    <div>
+      <span class="sobrelinea">MI CUENTA</span>
+      <h1>Mi perfil</h1>
+      <p>Administra tus datos personales y mantén tu información actualizada.</p>
+    </div>
+
+    <div class="encabezado-icono">
+      <span class="material-symbols-outlined">account_circle</span>
+    </div>
+  </section>
+
+  <!-- MENSAJE DE ÉXITO -->
+  <div
+    class="alerta alerta-exito"
+    *ngIf="mensajeExito"
+    role="status">
+
+    <span class="material-symbols-outlined">check_circle</span>
+    <span>{{ mensajeExito }}</span>
+
+    <button
+      type="button"
+      (click)="mensajeExito = ''"
+      aria-label="Cerrar mensaje">
+      ×
+    </button>
+  </div>
+
+  <!-- MENSAJE DE ERROR -->
+  <div
+    class="alerta alerta-error"
+    *ngIf="mensajeError"
+    role="alert">
+
+    <span class="material-symbols-outlined">error</span>
+    <span>{{ mensajeError }}</span>
+
+    <button
+      type="button"
+      (click)="mensajeError = ''"
+      aria-label="Cerrar mensaje">
+      ×
+    </button>
+  </div>
+
+  <!-- CARGANDO -->
+  <section
+    class="perfil-cargando"
+    *ngIf="cargando">
+
+    <div class="spinner"></div>
+    <p>Cargando tu información...</p>
+  </section>
+
+  <!-- PERFIL -->
+  <ng-container *ngIf="!cargando && usuario as u">
+
+    <!-- RESUMEN DEL USUARIO -->
+    <section class="perfil-resumen">
+
+      <div class="avatar">
+        {{ iniciales }}
+      </div>
+
+      <div class="resumen-datos">
+        <span class="resumen-etiqueta">CUENTA PERSONAL</span>
+
+        <h2>{{ nombreCompleto }}</h2>
+
+        <p>{{ u.correo || 'Sin correo registrado' }}</p>
+      </div>
+
+      <div class="rol-etiqueta">
+        <span class="material-symbols-outlined">verified_user</span>
+        {{ rolTexto }}
+      </div>
+
+    </section>
+
+    <!-- TARJETA DE INFORMACIÓN -->
+    <section class="perfil-tarjeta">
+
+      <div class="tarjeta-encabezado">
+
+        <div class="titulo-seccion">
+          <div class="titulo-icono">
+            <span class="material-symbols-outlined">person</span>
+          </div>
+
+          <div>
+            <h2>Información personal</h2>
+            <p>Datos asociados a tu cuenta.</p>
+          </div>
+        </div>
+
+        <button
+          *ngIf="!editando"
+          type="button"
+          class="boton boton-secundario"
+          (click)="iniciarEdicion()">
+
+          <span class="material-symbols-outlined">edit</span>
+          Editar perfil
+        </button>
+
+      </div>
+
+      <!-- FORMULARIO -->
+      <form
+        #perfilForm="ngForm"
+        (ngSubmit)="guardarCambios()"
+        novalidate>
+
+        <div class="campos-grid">
+
+          <!-- DNI -->
+          <div class="campo">
+            <label for="dni">
+              DNI <span class="requerido">*</span>
+            </label>
+
+            <input
+              id="dni"
+              name="dni"
+              type="text"
+              [(ngModel)]="formulario.dni"
+              [readonly]="!editando || guardando"
+              maxlength="8"
+              minlength="8"
+              pattern="[0-9]{8}"
+              inputmode="numeric"
+              autocomplete="off"
+              required>
+
+            <small>Debe contener 8 dígitos.</small>
+          </div>
+
+          <!-- NOMBRES -->
+          <div class="campo">
+            <label for="nombre">
+              Nombres <span class="requerido">*</span>
+            </label>
+
+            <input
+              id="nombre"
+              name="nombre"
+              type="text"
+              [(ngModel)]="formulario.nombre"
+              [readonly]="!editando || guardando"
+              maxlength="100"
+              autocomplete="given-name"
+              required>
+          </div>
+
+          <!-- APELLIDOS -->
+          <div class="campo">
+            <label for="apellido">
+              Apellidos <span class="requerido">*</span>
+            </label>
+
+            <input
+              id="apellido"
+              name="apellido"
+              type="text"
+              [(ngModel)]="formulario.apellido"
+              [readonly]="!editando || guardando"
+              maxlength="100"
+              autocomplete="family-name"
+              required>
+          </div>
+
+          <!-- CORREO -->
+          <div class="campo">
+            <label for="correo">Correo electrónico</label>
+
+            <input
+              id="correo"
+              name="correo"
+              type="email"
+              [(ngModel)]="formulario.correo"
+              [readonly]="!editando || guardando"
+              maxlength="150"
+              autocomplete="email">
+          </div>
+
+          <!-- TELÉFONO -->
+          <div class="campo">
+            <label for="telefono">Teléfono</label>
+
+            <input
+              id="telefono"
+              name="telefono"
+              type="tel"
+              [(ngModel)]="formulario.telefono"
+              [readonly]="!editando || guardando"
+              maxlength="20"
+              autocomplete="tel">
+          </div>
+
+          <!-- FECHA DE NACIMIENTO -->
+          <div class="campo">
+            <label for="fecha_nacimiento">
+              Fecha de nacimiento
+            </label>
+
+            <input
+              id="fecha_nacimiento"
+              name="fecha_nacimiento"
+              type="date"
+              [(ngModel)]="formulario.fecha_nacimiento"
+              [readonly]="!editando || guardando"
+              [max]="fechaActual()"
+              autocomplete="bday">
+          </div>
+
+          <!-- ROL -->
+          <div class="campo campo-completo">
+            <label for="rol">Rol de la cuenta</label>
+
+            <input
+              id="rol"
+              name="rol"
+              type="text"
+              [value]="rolTexto"
+              readonly>
+
+            <small>
+              El rol y los permisos solo pueden modificarse
+              mediante la administración autorizada.
+            </small>
+          </div>
+
+        </div>
+
+        <!-- NOTA DE SEGURIDAD -->
+        <div class="nota-seguridad">
+          <span class="material-symbols-outlined">lock</span>
+
+          <p>
+            Tus datos se actualizan de forma segura.
+            No puedes cambiar tu rol ni el estado de tu cuenta
+            desde este formulario.
+          </p>
+        </div>
+
+        <!-- BOTONES DE EDICIÓN -->
+        <div
+          class="acciones-formulario"
+          *ngIf="editando">
+
+          <span class="indicacion">
+            <span class="requerido">*</span>
+            Campos obligatorios
+          </span>
+
+          <div class="botones-acciones">
+
+            <button
+              type="button"
+              class="boton boton-cancelar"
+              (click)="cancelarEdicion()"
+              [disabled]="guardando">
+              Cancelar
+            </button>
+
+            <button
+              type="submit"
+              class="boton boton-guardar"
+              [disabled]="guardando || perfilForm.invalid">
+
+              <span
+                class="spinner spinner-boton"
+                *ngIf="guardando">
+              </span>
+
+              <span
+                class="material-symbols-outlined"
+                *ngIf="!guardando">
+                save
+              </span>
+
+              {{ guardando ? 'Guardando...' : 'Guardar cambios' }}
+            </button>
+
+          </div>
+        </div>
+
+      </form>
+
+    </section>
+
+    <!-- PIE -->
+    <section class="perfil-pie">
+      <span class="material-symbols-outlined">info</span>
+
+      <span>
+        Si tus datos no son correctos, actualízalos y guarda los cambios.
+      </span>
+    </section>
+
+  </ng-container>
+
+  <!-- RESPUESTA VACÍA: EVITA DEJAR LA PÁGINA EN BLANCO -->
+  <section
+    class="perfil-cargando"
+    *ngIf="!cargando && !usuario && !mensajeError">
+
+    <p>No se encontró información del usuario.</p>
+
+    <button
+      type="button"
+      class="boton boton-secundario"
+      (click)="cargarPerfil()">
+      Intentar nuevamente
+    </button>
+
+  </section>
+
+</main>

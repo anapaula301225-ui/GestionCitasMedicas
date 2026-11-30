@@ -1,0 +1,324 @@
+<div class="registro-page">
+
+  <header class="registro-header">
+
+    <a routerLink="/" class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="9"></rect>
+          <path d="M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z"></path>
+        </svg>
+      </div>
+
+      <div class="brand-text">
+        <strong>Policlínico</strong>
+        <span>J. J. Rodríguez Lazo</span>
+      </div>
+    </a>
+
+    <a routerLink="/login" class="volver">
+      ¿Ya tienes una cuenta?
+      <strong>Iniciar sesión</strong>
+    </a>
+
+  </header>
+
+
+  <main class="registro-main">
+
+    <section class="registro-card">
+
+      <div class="card-header">
+
+        <div class="icono">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9.5" cy="7" r="4"></circle>
+            <path d="M19 8v6M16 11h6"></path>
+          </svg>
+        </div>
+
+        <div>
+          <span class="eyebrow">NUEVA CUENTA</span>
+          <h1>Crear cuenta</h1>
+          <p>
+            Regístrate para gestionar tus citas médicas
+            de forma rápida y segura.
+          </p>
+        </div>
+
+      </div>
+
+
+      @if (error) {
+        <div class="alert alert-error">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 8v5M12 16h.01"></path>
+          </svg>
+
+          <span>{{ error }}</span>
+        </div>
+      }
+
+
+      @if (exito) {
+        <div class="alert alert-success">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m5 12 4 4L19 6"></path>
+          </svg>
+
+          <span>{{ exito }}</span>
+        </div>
+      }
+
+
+      <form (ngSubmit)="registrar()" #registroForm="ngForm">
+
+        <div class="section-title">
+          <span>01</span>
+          <div>
+            <strong>Datos personales</strong>
+            <small>Información básica del paciente</small>
+          </div>
+        </div>
+
+
+        <div class="form-grid">
+
+          <div class="campo">
+            <label for="dni">
+              DNI
+              <span>*</span>
+            </label>
+
+            <input
+              id="dni"
+              name="dni"
+              type="text"
+              inputmode="numeric"
+              maxlength="8"
+              placeholder="12345678"
+              [(ngModel)]="dni"
+              required
+            >
+          </div>
+
+
+          <div class="campo">
+            <label for="nombre">
+              Nombres
+              <span>*</span>
+            </label>
+
+            <input
+              id="nombre"
+              name="nombre"
+              type="text"
+              placeholder="Ana Paula"
+              [(ngModel)]="nombre"
+              required
+            >
+          </div>
+
+
+          <div class="campo campo-full">
+            <label for="apellido">
+              Apellidos
+              <span>*</span>
+            </label>
+
+            <input
+              id="apellido"
+              name="apellido"
+              type="text"
+              placeholder="Pérez Huacchillo"
+              [(ngModel)]="apellido"
+              required
+            >
+          </div>
+
+
+          <div class="campo">
+            <label for="fecha">
+              Fecha de nacimiento
+              <span>*</span>
+            </label>
+
+            <input
+              id="fecha"
+              name="fecha_nacimiento"
+              type="date"
+              [(ngModel)]="fecha_nacimiento"
+              required
+            >
+          </div>
+
+
+          <div class="campo">
+            <label for="telefono">
+              Teléfono
+            </label>
+
+            <input
+              id="telefono"
+              name="telefono"
+              type="tel"
+              maxlength="15"
+              placeholder="987 654 321"
+              [(ngModel)]="telefono"
+            >
+          </div>
+
+        </div>
+
+
+        <div class="section-title">
+          <span>02</span>
+          <div>
+            <strong>Datos de acceso</strong>
+            <small>Utilizarás estos datos para iniciar sesión</small>
+          </div>
+        </div>
+
+
+        <div class="form-grid">
+
+          <div class="campo campo-full">
+            <label for="correo">
+              Correo electrónico
+              <span>*</span>
+            </label>
+
+            <input
+              id="correo"
+              name="correo"
+              type="email"
+              placeholder="correo@ejemplo.com"
+              [(ngModel)]="correo"
+              required
+            >
+          </div>
+
+
+          <div class="campo">
+            <label for="password">
+              Contraseña
+              <span>*</span>
+            </label>
+
+            <div class="password-box">
+              <input
+                id="password"
+                name="password"
+                [type]="verPassword ? 'text' : 'password'"
+                placeholder="Mínimo 6 caracteres"
+                [(ngModel)]="password"
+                minlength="6"
+                required
+              >
+
+              <button
+                type="button"
+                class="password-toggle"
+                (click)="verPassword = !verPassword"
+                [attr.aria-label]="verPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  @if (verPassword) {
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  } @else {
+                    <path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-3.2 3.8M6.1 6.1C3.5 8 2 12 2 12s3.5 7 10 7a9.8 9.8 0 0 0 4-.8"></path>
+                  }
+                </svg>
+              </button>
+            </div>
+          </div>
+
+
+          <div class="campo">
+            <label for="confirmarPassword">
+              Confirmar contraseña
+              <span>*</span>
+            </label>
+
+            <div class="password-box">
+              <input
+                id="confirmarPassword"
+                name="confirmarPassword"
+                [type]="verConfirmarPassword ? 'text' : 'password'"
+                placeholder="Repita su contraseña"
+                [(ngModel)]="confirmarPassword"
+                required
+              >
+
+              <button
+                type="button"
+                class="password-toggle"
+                (click)="verConfirmarPassword = !verConfirmarPassword"
+                [attr.aria-label]="verConfirmarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  @if (verConfirmarPassword) {
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  } @else {
+                    <path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-3.2 3.8M6.1 6.1C3.5 8 2 12 2 12s3.5 7 10 7a9.8 9.8 0 0 0 4-.8"></path>
+                  }
+                </svg>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+
+        <div class="registro-nota">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 11v5M12 8h.01"></path>
+          </svg>
+
+          <span>
+            Al registrarte crearás una cuenta de <strong>Paciente</strong>.
+          </span>
+        </div>
+
+
+        <button
+          class="btn-registrar"
+          type="submit"
+          [disabled]="cargando"
+        >
+          @if (cargando) {
+            <span class="spinner"></span>
+            Creando cuenta...
+          } @else {
+            Crear mi cuenta
+
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6"></path>
+            </svg>
+          }
+        </button>
+
+      </form>
+
+
+      <div class="login-link">
+        ¿Ya tienes una cuenta?
+        <a routerLink="/login">Inicia sesión aquí</a>
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <footer class="registro-footer">
+    <span>© {{ currentYear }} Policlínico J. J. Rodríguez Lazo</span>
+    <span>Atención médica con confianza y compromiso</span>
+  </footer>
+
+</div>

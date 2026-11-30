@@ -1,0 +1,29 @@
+# Dependencias
+**/node_modules/
+
+# Variables de entorno
+**/.env
+**/.env.*
+!**/.env.example
+
+# Compilaciones
+**/dist/
+**/build/
+**/coverage/
+**/.angular/
+
+# Logs
+**/*.log
+npm-debug.log*
+
+# Archivos temporales
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Sesiones SQL y configuraciones locales
+**/*.session.sql
+**/.vscode/
+
+# Angular cache
+**/.angular/

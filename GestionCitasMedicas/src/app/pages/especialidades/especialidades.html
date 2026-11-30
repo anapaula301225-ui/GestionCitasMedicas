@@ -1,0 +1,324 @@
+
+<div class="especialidades-page">
+
+  <!-- ENCABEZADO -->
+  <header class="page-header">
+    <div class="header-info">
+      <span class="section-label">GESTIÓN MÉDICA</span>
+      <h1>Gestión de Especialidades</h1>
+      <p>Administra las especialidades médicas del policlínico.</p>
+    </div>
+
+    <button class="btn-primary" type="button" (click)="abrirFormulario()">
+      <span class="btn-icon">＋</span>
+      Nueva especialidad
+    </button>
+  </header>
+
+  <!-- MENSAJE -->
+  <div
+    class="alert-message"
+    *ngIf="mensaje"
+    [class.alert-success]="tipoMensaje === 'success'"
+    [class.alert-error]="tipoMensaje === 'error'"
+    role="status"
+  >
+    <span>{{ mensaje }}</span>
+    <button type="button" class="alert-close" (click)="mensaje = ''" aria-label="Cerrar mensaje">
+      ×
+    </button>
+  </div>
+
+  <!-- INDICADORES -->
+  <section class="stats-grid">
+    <article class="stat-card">
+      <div class="stat-icon icon-total">✚</div>
+      <div class="stat-content">
+        <span class="stat-label">Total de especialidades</span>
+        <strong class="stat-value">{{ especialidades.length }}</strong>
+        <span class="stat-description">Registradas en el sistema</span>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon icon-active">✓</div>
+      <div class="stat-content">
+        <span class="stat-label">Especialidades activas</span>
+        <strong class="stat-value">
+          {{ especialidades.filter(e => (e.estado || 'Activo').toLowerCase() === 'activo').length }}
+        </strong>
+        <span class="stat-description">Disponibles en el sistema</span>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon icon-search">⌕</div>
+      <div class="stat-content">
+        <span class="stat-label">Resultados</span>
+        <strong class="stat-value">{{ especialidadesFiltradas.length }}</strong>
+        <span class="stat-description">Según tu búsqueda</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- LISTADO -->
+  <section class="content-card">
+
+    <div class="content-heading">
+      <div>
+        <h2>Especialidades registradas</h2>
+        <p>Consulta y administra las especialidades médicas.</p>
+      </div>
+
+      <button
+        class="btn-secondary"
+        type="button"
+        (click)="listarEspecialidades()"
+        [disabled]="cargando"
+      >
+        <span>↻</span>
+        Actualizar
+      </button>
+    </div>
+
+    <!-- BÚSQUEDA -->
+    <div class="filters-container">
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+        <input
+          type="search"
+          name="terminoBusqueda"
+          [(ngModel)]="terminoBusqueda"
+          placeholder="Buscar por nombre o descripción..."
+          aria-label="Buscar especialidad"
+        />
+        <button
+          *ngIf="terminoBusqueda"
+          type="button"
+          class="clear-search"
+          (click)="terminoBusqueda = ''"
+          aria-label="Limpiar búsqueda"
+        >
+          ×
+        </button>
+      </div>
+
+      <span class="results-count">
+        {{ especialidadesFiltradas.length }}
+        {{ especialidadesFiltradas.length === 1 ? 'resultado' : 'resultados' }}
+      </span>
+    </div>
+
+    <!-- CARGANDO -->
+    <div class="loading-state" *ngIf="cargando">
+      <span class="loading-spinner"></span>
+      <p>Cargando especialidades...</p>
+    </div>
+
+    <!-- TABLA -->
+    <div class="table-container" *ngIf="!cargando">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ESPECIALIDAD</th>
+            <th>DESCRIPCIÓN</th>
+            <th>ESTADO</th>
+            <th class="actions-column">ACCIONES</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let especialidad of especialidadesFiltradas">
+            <td>
+              <div class="specialty-cell">
+                <div class="specialty-avatar">
+                  {{ especialidad.nombre.charAt(0).toUpperCase() }}
+                </div>
+                <div class="specialty-info">
+                  <strong>{{ especialidad.nombre }}</strong>
+                  <span>Especialidad médica</span>
+                </div>
+              </div>
+            </td>
+
+            <td>
+              <span class="description-text">
+                {{ especialidad.descripcion || 'Sin descripción registrada' }}
+              </span>
+            </td>
+
+            <td>
+              <span
+                class="status-badge"
+                [class.status-active]="(especialidad.estado || 'Activo').toLowerCase() === 'activo'"
+                [class.status-inactive]="(especialidad.estado || '').toLowerCase() !== 'activo'"
+              >
+                <span class="status-dot"></span>
+                {{ especialidad.estado || 'Activo' }}
+              </span>
+            </td>
+
+            <td>
+              <div class="action-buttons">
+                <button
+                  class="btn-action btn-edit"
+                  type="button"
+                  (click)="editarEspecialidad(especialidad)"
+                  title="Editar especialidad"
+                  aria-label="Editar especialidad"
+                >
+                  ✎
+                </button>
+
+                <button
+                  class="btn-action btn-delete"
+                  type="button"
+                  (click)="eliminarEspecialidad(especialidad)"
+                  title="Eliminar especialidad"
+                  aria-label="Eliminar especialidad"
+                >
+                  ♲
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <!-- SIN RESULTADOS -->
+          <tr *ngIf="especialidadesFiltradas.length === 0">
+            <td colspan="4">
+              <div class="empty-state">
+                <div class="empty-icon">✚</div>
+                <h3>
+                  {{ terminoBusqueda ? 'No se encontraron resultados' : 'Aún no hay especialidades' }}
+                </h3>
+                <p>
+                  {{
+                    terminoBusqueda
+                      ? 'Prueba con otro nombre o descripción.'
+                      : 'Registra la primera especialidad médica del policlínico.'
+                  }}
+                </p>
+
+                <button
+                  *ngIf="!terminoBusqueda"
+                  type="button"
+                  class="btn-primary"
+                  (click)="abrirFormulario()"
+                >
+                  ＋ Registrar especialidad
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="table-footer" *ngIf="!cargando">
+      <span>
+        Mostrando {{ especialidadesFiltradas.length }}
+        de {{ especialidades.length }} especialidades
+      </span>
+    </footer>
+
+  </section>
+
+  <!-- MODAL DE REGISTRO Y EDICIÓN -->
+  <div
+    class="modal-overlay"
+    *ngIf="mostrarFormulario"
+    (click)="cerrarFormulario()"
+  >
+    <section
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="modal-header">
+        <div>
+          <span class="section-label">
+            {{ modoEdicion ? 'ACTUALIZACIÓN' : 'NUEVO REGISTRO' }}
+          </span>
+          <h2 id="modal-title">
+            {{ modoEdicion ? 'Editar especialidad' : 'Nueva especialidad' }}
+          </h2>
+          <p>Completa los datos de la especialidad médica.</p>
+        </div>
+
+        <button
+          type="button"
+          class="modal-close"
+          (click)="cerrarFormulario()"
+          aria-label="Cerrar formulario"
+        >
+          ×
+        </button>
+      </header>
+
+      <form class="specialty-form" (ngSubmit)="guardarEspecialidad()">
+
+        <div class="form-group">
+          <label for="nombre">Nombre de la especialidad <span>*</span></label>
+          <input
+            id="nombre"
+            type="text"
+            name="nombre"
+            [(ngModel)]="especialidadSeleccionada.nombre"
+            placeholder="Ej. Cardiología"
+            maxlength="100"
+            required
+          />
+          <small>Ingresa el nombre con el que se identificará la especialidad.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="descripcion">Descripción</label>
+          <textarea
+            id="descripcion"
+            name="descripcion"
+            [(ngModel)]="especialidadSeleccionada.descripcion"
+            placeholder="Describe brevemente esta especialidad médica..."
+            rows="4"
+            maxlength="500"
+          ></textarea>
+          <small>Campo opcional.</small>
+        </div>
+
+        <div class="form-group" *ngIf="modoEdicion">
+          <label for="estado">Estado</label>
+          <select
+            id="estado"
+            name="estado"
+            [(ngModel)]="especialidadSeleccionada.estado"
+          >
+            <option value="Activo">Activo</option>
+            <option value="Inactivo">Inactivo</option>
+          </select>
+        </div>
+
+        <div class="form-note">
+          <span>*</span>
+          Los campos marcados son obligatorios.
+        </div>
+
+        <footer class="modal-actions">
+          <button
+            type="button"
+            class="btn-cancel"
+            (click)="cerrarFormulario()"
+          >
+            Cancelar
+          </button>
+
+          <button type="submit" class="btn-primary">
+            {{ modoEdicion ? 'Guardar cambios' : 'Registrar especialidad' }}
+          </button>
+        </footer>
+
+      </form>
+    </section>
+  </div>
+
+</div>

@@ -1,0 +1,653 @@
+
+<div class="dashboard">
+
+ 
+
+  <!-- BARRA SUPERIOR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">🏥</div>
+
+      <div>
+        <h1>Gestión de Citas Médicas</h1>
+        <span>Policlínico Juan José Rodríguez Lazo</span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      @if (usuario) {
+        <div class="user-mini">
+          <div class="avatar">
+            {{ usuario.nombre.charAt(0) }}
+          </div>
+
+          <div class="user-mini-info">
+            <strong>{{ usuario.nombre }}</strong>
+            <span>{{ nombreRol }}</span>
+          </div>
+        </div>
+      }
+
+      <button
+        class="logout-btn"
+        type="button"
+        (click)="cerrarSesion()"
+        title="Cerrar sesión"
+        aria-label="Cerrar sesión">
+        <span aria-hidden="true">↪</span>
+        <span class="logout-text">Cerrar sesión</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="content">
+
+    <!-- BIENVENIDA -->
+    <section class="welcome">
+      <div class="welcome-text">
+
+        <span class="welcome-label">
+          @if (esAdmin) {
+            PANEL ADMINISTRATIVO
+          }
+
+          @if (esPaciente) {
+            MI PORTAL DE SALUD
+          }
+
+          @if (esDoctor) {
+            PANEL MÉDICO
+          }
+        </span>
+
+        <h2>¡Hola, {{ usuario?.nombre || 'Usuario' }}! 👋</h2>
+
+        <p>
+          @if (esAdmin) {
+            Gestiona los usuarios, médicos, especialidades, horarios y citas
+            del policlínico desde este panel.
+          }
+
+          @if (esPaciente) {
+            Gestiona tus citas médicas, consulta tus pagos y mantente
+            informado sobre tu atención.
+          }
+
+          @if (esDoctor) {
+            Consulta tu agenda médica, revisa tus próximas citas y
+            administra la atención de tus pacientes.
+          }
+
+          @if (!esAdmin && !esPaciente && !esDoctor) {
+            Bienvenido al sistema de gestión de citas médicas.
+          }
+        </p>
+      </div>
+
+      <div class="welcome-decoration" aria-hidden="true">
+        @if (esAdmin || esPaciente) {
+          🩺
+        }
+
+        @if (esDoctor) {
+          👨‍⚕️
+        }
+      </div>
+    </section>
+
+    <!-- ====================================== -->
+    <!-- DASHBOARD DEL PACIENTE                 -->
+    <!-- ====================================== -->
+    @if (esPaciente) {
+
+      <section class="section-header">
+        <div>
+          <span>ACCESOS RÁPIDOS</span>
+          <h2>¿Qué deseas hacer?</h2>
+        </div>
+      </section>
+
+      <section class="cards patient-cards">
+
+        <!-- MIS CITAS -->
+        <article class="card card-blue">
+          <div class="card-top">
+            <div class="card-icon">📅</div>
+            <span class="card-number">01</span>
+          </div>
+
+          <h3>Mis citas</h3>
+
+          <p>
+            Consulta tus citas médicas programadas, confirmadas y anteriores.
+          </p>
+
+          <button
+            type="button"
+            class="card-button"
+            (click)="irACitas()">
+            Ver mis citas <span>→</span>
+          </button>
+        </article>
+
+        <!-- RESERVAR CITA -->
+        <article class="card card-green">
+          <div class="card-top">
+            <div class="card-icon">➕</div>
+            <span class="card-number">02</span>
+          </div>
+
+          <h3>Reservar cita</h3>
+
+          <p>
+            Programa una nueva cita seleccionando especialidad, médico y horario.
+          </p>
+
+          <button
+            type="button"
+            class="card-button"
+            (click)="irAReservarCita()">
+            Reservar ahora <span>→</span>
+          </button>
+        </article>
+
+        <!-- PAGOS -->
+        <article class="card card-purple">
+          <div class="card-top">
+            <div class="card-icon">💳</div>
+            <span class="card-number">03</span>
+          </div>
+
+          <h3>Mis pagos</h3>
+
+          <p>
+            Consulta el estado y detalle de los pagos asociados a tus citas.
+          </p>
+
+          <button
+            type="button"
+            class="card-button"
+            (click)="irAPagos()">
+            Ver pagos <span>→</span>
+          </button>
+        </article>
+
+        <!-- NOTIFICACIONES -->
+        <article class="card card-orange">
+          <div class="card-top">
+            <div class="card-icon">🔔</div>
+            <span class="card-number">04</span>
+          </div>
+
+          <h3>Notificaciones</h3>
+
+          <p>
+            Revisa avisos, recordatorios y actualizaciones de tus citas.
+          </p>
+
+          <button
+            type="button"
+            class="card-button"
+            (click)="irANotificaciones()">
+            Ver notificaciones <span>→</span>
+          </button>
+        </article>
+
+      </section>
+    }
+
+    <!-- ====================================== -->
+    <!-- DASHBOARD DEL ADMINISTRADOR            -->
+    <!-- ====================================== -->
+    @if (esAdmin) {
+
+      <section class="section-header">
+        <div>
+          <span>ADMINISTRACIÓN</span>
+          <h2>Panel de gestión</h2>
+        </div>
+      </section>
+
+      <section class="cards admin-cards">
+
+        <!-- CITAS -->
+        <article class="card card-blue">
+          <div class="card-top">
+            <div class="card-icon">📅</div>
+            <span class="card-number">01</span>
+          </div>
+
+          <h3>Citas médicas</h3>
+
+          <p>
+            Consulta y administra las citas registradas en el policlínico.
+          </p>
+
+          <button
+            type="button"
+            class="card-button"
+            (click)="irACitas()">
+            Gestionar citas <span>→</span>
+          </button>
+        </article>
+
+        <!-- USUARIOS -->
+        <article class="card card-purple">
+          <div class="card-top">
+            <div class="card-icon">👥</div>
+            <span class="card-number">02</span>
+          </div>
+
+          <h3>Usuarios</h3>
+
+          <p>
+            Administra las cuentas y estados de los usuarios del sistema.
+          </p>
+
+          <button
+            type="button"
+            class="card-button"
+            (click)="irAUsuarios()">
+            Gestionar usuarios <span>→</span>
+          </button>
+        </article>
+
+        <!-- MÉDICOS -->
+        <article class="card card-green">
+          <div class="card-top">
+            <div class="card-icon">👨‍⚕️</div>
+            <span class="card-number">03</span>
+          </div>
+
+          <h3>Médicos</h3>
+
+          <p>
+            Gestiona médicos y profesionales registrados en el policlínico.
+          </p>
+
+          <button
+            type="button"
+            class="card-button"
+            (click)="irAMedicos()">
+            Gestionar médicos <span>→</span>
+          </button>
+        </article>
+
+        <!-- ESPECIALIDADES -->
+        <article class="card card-orange">
+          <div class="card-top">
+            <div class="card-icon">🩺</div>
+            <span class="card-number">04</span>
+          </div>
+
+          <h3>Especialidades</h3>
+
+          <p>
+            Administra las especialidades médicas disponibles.
+          </p>
+
+          <button
+            type="button"
+            class="card-button"
+            (click)="irAEspecialidades()">
+            Ver especialidades <span>→</span>
+          </button>
+        </article>
+
+        <!-- HORARIOS -->
+        <article class="card card-cyan">
+          <div class="card-top">
+            <div class="card-icon">🕐</div>
+            <span class="card-number">05</span>
+          </div>
+
+          <h3>Horarios</h3>
+
+          <p>
+            Configura y administra los horarios de atención de los médicos.
+          </p>
+
+          <button
+            type="button"
+            class="card-button"
+            (click)="irAHorarios()">
+            Gestionar horarios <span>→</span>
+          </button>
+        </article>
+
+        <!-- PAGOS -->
+        <article class="card card-pink">
+          <div class="card-top">
+            <div class="card-icon">💳</div>
+            <span class="card-number">06</span>
+          </div>
+
+          <h3>Pagos</h3>
+
+          <p>
+            Consulta y administra los pagos realizados por los pacientes.
+          </p>
+
+          <button
+            type="button"
+            class="card-button"
+            (click)="irAPagos()">
+            Gestionar pagos <span>→</span>
+          </button>
+        </article>
+
+      </section>
+    }
+
+    <!-- ====================================== -->
+    <!-- DASHBOARD DEL MÉDICO                   -->
+    <!-- ====================================== -->
+    @if (esDoctor) {
+
+      <section class="section-header">
+        <div>
+          <span>ATENCIÓN MÉDICA</span>
+          <h2>Mi jornada</h2>
+        </div>
+      </section>
+
+      <!-- RESUMEN DE CITAS -->
+      <section class="cards doctor-summary-cards">
+
+        <!-- CITAS DE HOY -->
+        <article class="card card-blue">
+          <div class="card-top">
+            <div class="card-icon">📅</div>
+            <span class="card-number">{{ cantidadCitasHoy }}</span>
+          </div>
+
+          <h3>Citas de hoy</h3>
+
+          <p>
+            Pacientes programados para atender durante el día.
+          </p>
+
+          <button
+            type="button"
+            class="card-button"
+            (click)="irACitas()">
+            Ver mis citas <span>→</span>
+          </button>
+        </article>
+
+        <!-- PRÓXIMAS CITAS -->
+        <article class="card card-green">
+          <div class="card-top">
+            <div class="card-icon">🗓️</div>
+            <span class="card-number">{{ cantidadProximasCitas }}</span>
+          </div>
+
+          <h3>Próximas citas</h3>
+
+          <p>
+            Citas programadas que aún están pendientes de atención.
+          </p>
+
+          <button
+            type="button"
+            class="card-button"
+            (click)="irACitas()">
+            Ver agenda <span>→</span>
+          </button>
+        </article>
+
+        <!-- PENDIENTES -->
+        <article class="card card-orange">
+          <div class="card-top">
+            <div class="card-icon">⏳</div>
+            <span class="card-number">{{ cantidadPendientes }}</span>
+          </div>
+
+          <h3>Pendientes</h3>
+
+          <p>
+            Citas que todavía requieren atención médica.
+          </p>
+
+          <button
+            type="button"
+            class="card-button"
+            (click)="irACitas()">
+            Revisar <span>→</span>
+          </button>
+        </article>
+
+        <!-- ATENDIDAS -->
+        <article class="card card-purple">
+          <div class="card-top">
+            <div class="card-icon">✅</div>
+            <span class="card-number">{{ cantidadAtendidas }}</span>
+          </div>
+
+          <h3>Atendidas</h3>
+
+          <p>
+            Citas que ya fueron registradas como atendidas.
+          </p>
+
+          <button
+            type="button"
+            class="card-button"
+            (click)="irACitas()">
+            Ver historial <span>→</span>
+          </button>
+        </article>
+
+      </section>
+
+      <!-- AGENDA DEL MÉDICO -->
+      <section class="doctor-appointments">
+
+        <div class="section-header">
+          <div>
+            <span>AGENDA</span>
+            <h2>Próximas citas</h2>
+          </div>
+
+          <button
+            type="button"
+            class="outline-button"
+            (click)="irACitas()">
+            Ver todas →
+          </button>
+        </div>
+
+        <!-- CARGANDO -->
+        @if (cargandoCitas) {
+          <div class="doctor-empty">
+            <div class="loading-icon">⏳</div>
+            <h3>Cargando agenda...</h3>
+            <p>
+              Estamos consultando las citas asignadas al médico.
+            </p>
+          </div>
+        }
+
+        <!-- ERROR -->
+        @if (!cargandoCitas && errorCitas) {
+          <div class="doctor-empty doctor-error">
+            <div class="loading-icon">⚠️</div>
+            <h3>No se pudo cargar la agenda</h3>
+
+            <p>{{ errorCitas }}</p>
+
+            <button
+              type="button"
+              class="card-button"
+              (click)="cargarCitasDoctor()">
+              Intentar nuevamente <span>↻</span>
+            </button>
+          </div>
+        }
+
+        <!-- SIN CITAS -->
+        @if (
+          !cargandoCitas &&
+          !errorCitas &&
+          proximasCitas.length === 0
+        ) {
+          <div class="doctor-empty">
+            <div class="loading-icon">📭</div>
+            <h3>No tienes próximas citas</h3>
+
+            <p>
+              Actualmente no hay pacientes programados en tu agenda.
+            </p>
+          </div>
+        }
+
+        <!-- LISTA DE CITAS -->
+        @if (
+          !cargandoCitas &&
+          !errorCitas &&
+          proximasCitas.length > 0
+        ) {
+          <div class="appointments-list">
+
+            @for (cita of proximasCitas; track cita.id_cita) {
+
+              <article class="appointment-card">
+
+                <!-- FECHA Y HORA -->
+                <div class="appointment-date">
+                  <span class="appointment-day">
+                    {{ obtenerFechaVisual(cita.fecha) }}
+                  </span>
+
+                  <span class="appointment-time">
+                    🕐 {{ cita.hora }}
+                  </span>
+                </div>
+
+                <!-- PACIENTE -->
+                <div class="appointment-patient">
+                  <div class="patient-avatar">
+                    {{ cita.paciente?.charAt(0) || '?' }}
+                  </div>
+
+                  <div>
+                    <strong>{{ cita.paciente }}</strong>
+                    <span>DNI: {{ cita.dni_paciente }}</span>
+                  </div>
+                </div>
+
+                <!-- MOTIVO -->
+                <div class="appointment-reason">
+                  <span>Motivo</span>
+
+                  <strong>
+                    {{ cita.motivo_consulta || 'No especificado' }}
+                  </strong>
+                </div>
+
+                <!-- CONSULTORIO -->
+                <div class="appointment-room">
+                  <span>Consultorio</span>
+
+                  <strong>
+                    {{ cita.nombre_sala || 'No asignado' }}
+                  </strong>
+                </div>
+
+                <!-- ESTADO -->
+                <div class="appointment-status">
+                  <span
+                    class="status-badge"
+                    [ngClass]="obtenerEstadoClase(cita.estado_cita)">
+                    {{ cita.estado_cita }}
+                  </span>
+                </div>
+
+              </article>
+            }
+
+          </div>
+        }
+
+      </section>
+    }
+
+    <!-- ====================================== -->
+    <!-- INFORMACIÓN DEL USUARIO                -->
+    <!-- ====================================== -->
+    <section class="user-info">
+
+      <div class="info-header">
+
+        <div class="info-heading-text">
+          <span class="section-label">CUENTA</span>
+
+          <h2>Mi información</h2>
+
+          <p>
+            Consulta tus datos personales y mantén tu perfil actualizado.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="edit-profile-btn"
+          (click)="irAPerfil()">
+          <span aria-hidden="true">✏️</span>
+          <span>Editar mi perfil</span>
+        </button>
+
+      </div>
+
+      @if (usuario) {
+        <div class="info-grid">
+
+          <div class="info-item">
+            <span>Nombre</span>
+            <strong>{{ usuario.nombre }}</strong>
+          </div>
+
+          <div class="info-item">
+            <span>Apellido</span>
+            <strong>{{ usuario.apellido }}</strong>
+          </div>
+
+          <div class="info-item">
+            <span>DNI</span>
+            <strong>{{ usuario.dni }}</strong>
+          </div>
+
+          <div class="info-item">
+            <span>Correo electrónico</span>
+            <strong>{{ usuario.correo || 'No registrado' }}</strong>
+          </div>
+
+          <div class="info-item">
+            <span>Teléfono</span>
+            <strong>{{ usuario.telefono || 'No registrado' }}</strong>
+          </div>
+
+          <div class="info-item">
+            <span>Tipo de usuario</span>
+            <strong class="role-badge">{{ nombreRol }}</strong>
+          </div>
+
+        </div>
+      } @else {
+        <div class="doctor-empty">
+          <h3>No se encontraron datos de usuario</h3>
+          <p>Verifica tu sesión e inicia sesión nuevamente si es necesario.</p>
+        </div>
+      }
+
+    </section>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="footer">
+      <span>© 2026 Policlínico Juan José Rodríguez Lazo</span>
+      <span>Sistema de Gestión de Citas Médicas</span>
+    </footer>
+
+  </main>
+</div>

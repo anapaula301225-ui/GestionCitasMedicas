@@ -1,0 +1,708 @@
+<div class="historial-container">
+
+  <!-- =====================================================
+       VISTA PACIENTE
+       ===================================================== -->
+  @if (rolUsuario === 'PACIENTE' || rolUsuario === 'CLIENTE') {
+
+    <div class="historial-header">
+
+      <div>
+        <span class="header-label">HISTORIAL MÉDICO</span>
+
+        <h1>
+          Mi historial médico
+        </h1>
+
+        <p>
+          Consulta el registro de tus atenciones médicas,
+          diagnósticos y tratamientos.
+        </p>
+      </div>
+
+      <div class="header-icon">
+        🩺
+      </div>
+
+    </div>
+
+
+    <!-- =================================================
+         RESUMEN
+         ================================================= -->
+
+    @if (!cargando && !error) {
+
+      <div class="resumen-card">
+
+        <div class="resumen-icon">
+          📋
+        </div>
+
+        <div>
+          <span class="resumen-label">
+            ATENCIONES REGISTRADAS
+          </span>
+
+          <strong>
+            {{ historiales.length }}
+          </strong>
+        </div>
+
+      </div>
+
+    }
+
+
+    <!-- =================================================
+         CARGANDO
+         ================================================= -->
+
+    @if (cargando) {
+
+      <div class="estado-card cargando">
+
+        <div class="spinner"></div>
+
+        <h3>
+          Cargando historial...
+        </h3>
+
+        <p>
+          Estamos consultando tus atenciones médicas.
+        </p>
+
+      </div>
+
+    }
+
+
+    <!-- =================================================
+         ERROR
+         ================================================= -->
+
+    @if (!cargando && error) {
+
+      <div class="estado-card error">
+
+        <div class="estado-icon">
+          ⚠️
+        </div>
+
+        <h3>
+          No se pudo cargar el historial
+        </h3>
+
+        <p>
+          {{ error }}
+        </p>
+
+      </div>
+
+    }
+
+
+    <!-- =================================================
+         SIN HISTORIAL
+         ================================================= -->
+
+    @if (!cargando && !error && historiales.length === 0) {
+
+      <div class="estado-card vacio">
+
+        <div class="estado-icon">
+          📋
+        </div>
+
+        <h3>
+          No tienes historial médico
+        </h3>
+
+        <p>
+          Cuando completes una atención médica,
+          tu diagnóstico y tratamiento aparecerán aquí.
+        </p>
+
+      </div>
+
+    }
+
+
+    <!-- =================================================
+         LISTA DEL PACIENTE
+         ================================================= -->
+
+    @if (!cargando && !error && historiales.length > 0) {
+
+      <div class="historial-lista">
+
+        @for (historial of historiales; track historial.id_historial) {
+
+          <article class="historial-card">
+
+            <!-- ENCABEZADO -->
+
+            <div class="card-header">
+
+              <div>
+
+                <span class="fecha-label">
+                  FECHA DE ATENCIÓN
+                </span>
+
+                <h2>
+                  {{ historial.fecha_atencion | date:'dd/MM/yyyy' }}
+                </h2>
+
+              </div>
+
+              <span
+                class="estado"
+                [class.confirmada]="historial.estado_cita === 'Confirmada'"
+                [class.atendida]="historial.estado_cita === 'Atendida'"
+                [class.cancelada]="historial.estado_cita === 'Cancelada'"
+              >
+                {{ historial.estado_cita }}
+              </span>
+
+            </div>
+
+
+            <!-- INFORMACIÓN DE LA CITA -->
+
+            <div class="info-grid">
+
+              <div class="info-item">
+
+                <span class="info-label">
+                  👨‍⚕️ MÉDICO
+                </span>
+
+                <strong>
+                  {{ historial.medico }}
+                </strong>
+
+              </div>
+
+
+              <div class="info-item">
+
+                <span class="info-label">
+                  🩺 ESPECIALIDAD
+                </span>
+
+                <strong>
+                  {{ historial.especialidad }}
+                </strong>
+
+              </div>
+
+
+              <div class="info-item">
+
+                <span class="info-label">
+                  📅 FECHA DE CITA
+                </span>
+
+                <strong>
+                  {{ historial.fecha_cita | date:'dd/MM/yyyy' }}
+                </strong>
+
+              </div>
+
+
+              <div class="info-item">
+
+                <span class="info-label">
+                  🕐 HORA
+                </span>
+
+                <strong>
+                  {{ historial.hora_cita }}
+                </strong>
+
+              </div>
+
+
+              <div class="info-item full">
+
+                <span class="info-label">
+                  📝 MOTIVO DE CONSULTA
+                </span>
+
+                <strong>
+                  {{ historial.motivo_consulta }}
+                </strong>
+
+              </div>
+
+            </div>
+
+
+            <!-- DIAGNÓSTICO -->
+
+            <div class="seccion-medica diagnostico">
+
+              <div class="seccion-titulo">
+                🩺 Diagnóstico
+              </div>
+
+              <p>
+                {{ historial.diagnostico }}
+              </p>
+
+            </div>
+
+
+            <!-- TRATAMIENTO -->
+
+            @if (historial.tratamiento) {
+
+              <div class="seccion-medica tratamiento">
+
+                <div class="seccion-titulo">
+                  💊 Tratamiento
+                </div>
+
+                <p>
+                  {{ historial.tratamiento }}
+                </p>
+
+              </div>
+
+            }
+
+
+            <!-- OBSERVACIONES -->
+
+            @if (historial.observaciones_medicas) {
+
+              <div class="seccion-medica observaciones">
+
+                <div class="seccion-titulo">
+                  📌 Observaciones médicas
+                </div>
+
+                <p>
+                  {{ historial.observaciones_medicas }}
+                </p>
+
+              </div>
+
+            }
+
+
+            <!-- PIE -->
+
+            <div class="card-footer">
+
+              <span>
+                ID Historial:
+                <strong>#{{ historial.id_historial }}</strong>
+              </span>
+
+              <span>
+                ID Cita:
+                <strong>#{{ historial.id_cita }}</strong>
+              </span>
+
+            </div>
+
+          </article>
+
+        }
+
+      </div>
+
+    }
+
+  }
+
+
+  <!-- =====================================================
+       VISTA MÉDICO
+       ===================================================== -->
+
+  @if (
+    rolUsuario === 'MEDICO' ||
+    rolUsuario === 'MÉDICO' ||
+    rolUsuario === 'DOCTOR'
+  ) {
+
+    <div class="historial-header medico-header">
+
+      <div>
+
+        <span class="header-label">
+          HISTORIAL MÉDICO
+        </span>
+
+        <h1>
+          Historial de mis pacientes
+        </h1>
+
+        <p>
+          Consulta las atenciones médicas y registros
+          realizados a tus pacientes.
+        </p>
+
+      </div>
+
+      <div class="header-icon">
+        👨‍⚕️
+      </div>
+
+    </div>
+
+
+    <!-- =================================================
+         RESUMEN MÉDICO
+         ================================================= -->
+
+    @if (!cargando && !error) {
+
+      <div class="resumen-card">
+
+        <div class="resumen-icon">
+          📋
+        </div>
+
+        <div>
+
+          <span class="resumen-label">
+            HISTORIALES REGISTRADOS
+          </span>
+
+          <strong>
+            {{ historiales.length }}
+          </strong>
+
+        </div>
+
+      </div>
+
+    }
+
+
+    <!-- =================================================
+         CARGANDO
+         ================================================= -->
+
+    @if (cargando) {
+
+      <div class="estado-card cargando">
+
+        <div class="spinner"></div>
+
+        <h3>
+          Cargando historiales...
+        </h3>
+
+        <p>
+          Estamos consultando los registros de tus pacientes.
+        </p>
+
+      </div>
+
+    }
+
+
+    <!-- =================================================
+         ERROR
+         ================================================= -->
+
+    @if (!cargando && error) {
+
+      <div class="estado-card error">
+
+        <div class="estado-icon">
+          ⚠️
+        </div>
+
+        <h3>
+          No se pudo cargar el historial
+        </h3>
+
+        <p>
+          {{ error }}
+        </p>
+
+      </div>
+
+    }
+
+
+    <!-- =================================================
+         SIN HISTORIALES
+         ================================================= -->
+
+    @if (!cargando && !error && historiales.length === 0) {
+
+      <div class="estado-card vacio">
+
+        <div class="estado-icon">
+          📋
+        </div>
+
+        <h3>
+          No hay historiales registrados
+        </h3>
+
+        <p>
+          Los historiales de tus pacientes aparecerán
+          aquí después de registrar una atención.
+        </p>
+
+      </div>
+
+    }
+
+
+    <!-- =================================================
+         LISTA MÉDICO
+         ================================================= -->
+
+    @if (!cargando && !error && historiales.length > 0) {
+
+      <div class="historial-lista">
+
+        @for (historial of historiales; track historial.id_historial) {
+
+          <article class="historial-card medico-card">
+
+            <!-- ENCABEZADO -->
+
+            <div class="card-header">
+
+              <div>
+
+                <span class="fecha-label">
+                  FECHA DE ATENCIÓN
+                </span>
+
+                <h2>
+                  {{ historial.fecha_atencion | date:'dd/MM/yyyy' }}
+                </h2>
+
+              </div>
+
+              <span
+                class="estado"
+                [class.confirmada]="historial.estado_cita === 'Confirmada'"
+                [class.atendida]="historial.estado_cita === 'Atendida'"
+                [class.cancelada]="historial.estado_cita === 'Cancelada'"
+              >
+                {{ historial.estado_cita }}
+              </span>
+
+            </div>
+
+
+            <!-- DATOS DEL PACIENTE -->
+
+            <div class="paciente-destacado">
+
+              <div class="paciente-icon">
+                👤
+              </div>
+
+              <div>
+
+                <span>
+                  PACIENTE
+                </span>
+
+                <strong>
+                  {{ historial.paciente }}
+                </strong>
+
+              </div>
+
+            </div>
+
+
+            <!-- INFORMACIÓN -->
+
+            <div class="info-grid">
+
+              <div class="info-item">
+
+                <span class="info-label">
+                  📅 FECHA DE CITA
+                </span>
+
+                <strong>
+                  {{ historial.fecha_cita | date:'dd/MM/yyyy' }}
+                </strong>
+
+              </div>
+
+
+              <div class="info-item">
+
+                <span class="info-label">
+                  🕐 HORA
+                </span>
+
+                <strong>
+                  {{ historial.hora_cita }}
+                </strong>
+
+              </div>
+
+
+              <div class="info-item">
+
+                <span class="info-label">
+                  🩺 ESPECIALIDAD
+                </span>
+
+                <strong>
+                  {{ historial.especialidad }}
+                </strong>
+
+              </div>
+
+
+              <div class="info-item">
+
+                <span class="info-label">
+                  📌 ESTADO DE CITA
+                </span>
+
+                <strong>
+                  {{ historial.estado_cita }}
+                </strong>
+
+              </div>
+
+
+              <div class="info-item full">
+
+                <span class="info-label">
+                  📝 MOTIVO DE CONSULTA
+                </span>
+
+                <strong>
+                  {{ historial.motivo_consulta }}
+                </strong>
+
+              </div>
+
+            </div>
+
+
+            <!-- DIAGNÓSTICO -->
+
+            <div class="seccion-medica diagnostico">
+
+              <div class="seccion-titulo">
+                🩺 Diagnóstico
+              </div>
+
+              <p>
+                {{ historial.diagnostico }}
+              </p>
+
+            </div>
+
+
+            <!-- TRATAMIENTO -->
+
+            @if (historial.tratamiento) {
+
+              <div class="seccion-medica tratamiento">
+
+                <div class="seccion-titulo">
+                  💊 Tratamiento
+                </div>
+
+                <p>
+                  {{ historial.tratamiento }}
+                </p>
+
+              </div>
+
+            }
+
+
+            <!-- OBSERVACIONES -->
+
+            @if (historial.observaciones_medicas) {
+
+              <div class="seccion-medica observaciones">
+
+                <div class="seccion-titulo">
+                  📌 Observaciones médicas
+                </div>
+
+                <p>
+                  {{ historial.observaciones_medicas }}
+                </p>
+
+              </div>
+
+            }
+
+
+            <!-- PIE -->
+
+            <div class="card-footer">
+
+              <span>
+                ID Historial:
+                <strong>#{{ historial.id_historial }}</strong>
+              </span>
+
+              <span>
+                ID Cita:
+                <strong>#{{ historial.id_cita }}</strong>
+              </span>
+
+            </div>
+
+          </article>
+
+        }
+
+      </div>
+
+    }
+
+  }
+
+
+  <!-- =====================================================
+       ROL NO RECONOCIDO
+       ===================================================== -->
+
+  @if (
+    !cargando &&
+    !error &&
+    rolUsuario !== 'PACIENTE' &&
+    rolUsuario !== 'CLIENTE' &&
+    rolUsuario !== 'MEDICO' &&
+    rolUsuario !== 'MÉDICO' &&
+    rolUsuario !== 'DOCTOR'
+  ) {
+
+    <div class="estado-card error">
+
+      <div class="estado-icon">
+        🔒
+      </div>
+
+      <h3>
+        Acceso no disponible
+      </h3>
+
+      <p>
+        Tu usuario no tiene permisos para consultar
+        el historial médico.
+      </p>
+
+    </div>
+
+  }
+
+</div>

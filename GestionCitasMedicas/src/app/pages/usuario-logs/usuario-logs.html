@@ -1,0 +1,319 @@
+
+<div class="logs-page">
+
+  <header class="page-header">
+    <div class="header-content">
+      <div class="header-icon">
+        <span class="material-symbols-outlined">history</span>
+      </div>
+
+      <div>
+        <span class="eyebrow">SEGURIDAD DEL SISTEMA</span>
+        <h1>Auditoría de usuarios</h1>
+        <p>Consulta la actividad registrada y revisa los accesos y acciones del sistema.</p>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="btn-refresh"
+      (click)="listarLogs()"
+      [disabled]="cargando">
+      <span class="material-symbols-outlined"
+            [class.rotating]="cargando">refresh</span>
+      Actualizar
+    </button>
+  </header>
+
+  <div
+    *ngIf="mensajeAlerta"
+    class="alerta"
+    [ngClass]="tipoAlerta === 'error' ? 'alerta-error' : 'alerta-exito'">
+    <span class="material-symbols-outlined">
+      {{ tipoAlerta === 'error' ? 'error' : 'check_circle' }}
+    </span>
+    <span>{{ mensajeAlerta }}</span>
+    <button type="button" aria-label="Cerrar mensaje" (click)="cerrarAlerta()">
+      <span class="material-symbols-outlined">close</span>
+    </button>
+  </div>
+
+  <section class="stats-grid">
+    <article class="stat-card">
+      <div class="stat-icon stat-blue">
+        <span class="material-symbols-outlined">receipt_long</span>
+      </div>
+      <div class="stat-info">
+        <span>Total de registros</span>
+        <strong>{{ totalLogs }}</strong>
+        <small>Actividad registrada</small>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon stat-green">
+        <span class="material-symbols-outlined">group</span>
+      </div>
+      <div class="stat-info">
+        <span>Usuarios registrados</span>
+        <strong>{{ totalUsuarios }}</strong>
+        <small>Con actividad en los logs</small>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon stat-purple">
+        <span class="material-symbols-outlined">manage_search</span>
+      </div>
+      <div class="stat-info">
+        <span>Tipos de acción</span>
+        <strong>{{ totalAcciones }}</strong>
+        <small>Acciones diferentes</small>
+      </div>
+    </article>
+  </section>
+
+  <section class="content-card">
+    <div class="section-heading">
+      <div>
+        <h2>Registro de actividad</h2>
+        <p>Filtra y consulta los registros de auditoría.</p>
+      </div>
+
+      <span class="results-badge">
+        {{ logsFiltrados.length }} resultados
+      </span>
+    </div>
+
+    <div class="filters">
+      <div class="filter-field search-field">
+        <label for="busqueda">Buscar</label>
+        <div class="input-with-icon">
+          <span class="material-symbols-outlined">search</span>
+          <input
+            id="busqueda"
+            type="text"
+            [(ngModel)]="terminoBusqueda"
+            placeholder="ID, usuario, acción, IP..." />
+        </div>
+      </div>
+
+      <div class="filter-field">
+        <label for="filtroAccion">Tipo de acción</label>
+        <select id="filtroAccion" [(ngModel)]="filtroAccion">
+          <option value="">Todas las acciones</option>
+          <option *ngFor="let accion of accionesDisponibles" [value]="accion">
+            {{ accion }}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label for="filtroUsuario">Usuario</label>
+        <input
+          id="filtroUsuario"
+          type="text"
+          [(ngModel)]="filtroUsuario"
+          placeholder="Nombre o ID de usuario" />
+      </div>
+
+      <div class="filter-field">
+        <label for="fechaDesde">Desde</label>
+        <input id="fechaDesde" type="date" [(ngModel)]="fechaDesde" />
+      </div>
+
+      <div class="filter-field">
+        <label for="fechaHasta">Hasta</label>
+        <input id="fechaHasta" type="date" [(ngModel)]="fechaHasta" />
+      </div>
+
+      <button type="button" class="btn-clear" (click)="limpiarFiltros()">
+        <span class="material-symbols-outlined">filter_alt_off</span>
+        Limpiar
+      </button>
+    </div>
+
+    <div *ngIf="fechaDesde && fechaHasta && fechaDesde > fechaHasta"
+         class="filter-warning">
+      La fecha inicial no puede ser posterior a la fecha final.
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Usuario</th>
+            <th>Fecha y hora</th>
+            <th>Acción</th>
+            <th>Dispositivo</th>
+            <th>IP</th>
+            <th>Detalle</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngIf="cargando">
+            <td colspan="7" class="state-cell">
+              <span class="material-symbols-outlined rotating">progress_activity</span>
+              Cargando registros...
+            </td>
+          </tr>
+
+          <tr *ngIf="!cargando && logsFiltrados.length === 0">
+            <td colspan="7" class="state-cell empty-state">
+              <span class="material-symbols-outlined">history_toggle_off</span>
+              <strong>No se encontraron registros</strong>
+              <span>Prueba cambiando los filtros o actualiza la información.</span>
+            </td>
+          </tr>
+
+          <tr *ngFor="let log of logsFiltrados">
+            <td>
+              <span class="id-chip">#{{ log.id_log }}</span>
+            </td>
+
+            <td>
+              <div class="user-cell">
+                <div class="avatar">
+                  {{ obtenerIniciales(log.usuario) }}
+                </div>
+                <div class="user-info">
+                  <strong>{{ log.usuario }}</strong>
+                  <small>Usuario #{{ log.id_usuario }}</small>
+                </div>
+              </div>
+            </td>
+
+            <td>
+              <span class="date-text">{{ formatearFecha(log.fecha_hora) }}</span>
+            </td>
+
+            <td>
+              <span class="action-badge">
+                <span class="material-symbols-outlined">bolt</span>
+                {{ log.accion }}
+              </span>
+            </td>
+
+            <td>
+              <span class="device-text">
+                {{ log.dispositivo || 'No especificado' }}
+              </span>
+            </td>
+
+            <td>
+              <code class="ip-text">{{ log.ip || '—' }}</code>
+            </td>
+
+            <td>
+              <button
+                type="button"
+                class="btn-detail"
+                title="Ver detalle"
+                aria-label="Ver detalle del registro"
+                (click)="verDetalle(log)">
+                <span class="material-symbols-outlined">visibility</span>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="table-footer">
+      <span>
+        Mostrando <strong>{{ logsFiltrados.length }}</strong>
+        de <strong>{{ totalLogs }}</strong> registros
+      </span>
+      <span class="footer-note">
+        <span class="material-symbols-outlined">shield</span>
+        Registros de auditoría en modo consulta
+      </span>
+    </footer>
+  </section>
+
+  <!-- MODAL DE DETALLE -->
+  <div
+    *ngIf="mostrandoDetalle && logSeleccionado"
+    class="modal-overlay"
+    (click)="cerrarDetalle()">
+
+    <section
+      class="detail-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="detailTitle"
+      (click)="$event.stopPropagation()">
+
+      <header class="modal-header">
+        <div class="modal-title-icon">
+          <span class="material-symbols-outlined">manage_search</span>
+        </div>
+        <div class="modal-title">
+          <h2 id="detailTitle">Detalle del registro</h2>
+          <p>Información completa de la actividad registrada</p>
+        </div>
+        <button
+          type="button"
+          class="modal-close"
+          aria-label="Cerrar detalle"
+          (click)="cerrarDetalle()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </header>
+
+      <div class="modal-body">
+        <div class="detail-highlight">
+          <span class="detail-label">Registro de auditoría</span>
+          <strong>#{{ logSeleccionado.id_log }}</strong>
+          <span class="action-badge">
+            <span class="material-symbols-outlined">bolt</span>
+            {{ logSeleccionado.accion }}
+          </span>
+        </div>
+
+        <div class="detail-grid">
+          <div class="detail-item">
+            <span>Usuario</span>
+            <strong>{{ logSeleccionado.usuario }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>ID de usuario</span>
+            <strong>{{ logSeleccionado.id_usuario }}</strong>
+          </div>
+
+          <div class="detail-item full-width">
+            <span>Fecha y hora</span>
+            <strong>{{ formatearFecha(logSeleccionado.fecha_hora) }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Dispositivo</span>
+            <strong>{{ logSeleccionado.dispositivo || 'No especificado' }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Dirección IP</span>
+            <strong>{{ logSeleccionado.ip || 'No registrada' }}</strong>
+          </div>
+
+          <div class="detail-item full-width">
+            <span>Navegador</span>
+            <strong class="break-text">
+              {{ logSeleccionado.navegador || 'No especificado' }}
+            </strong>
+          </div>
+        </div>
+      </div>
+
+      <footer class="modal-footer">
+        <button type="button" class="btn-close-modal" (click)="cerrarDetalle()">
+          Cerrar
+        </button>
+      </footer>
+    </section>
+  </div>
+
+</div>

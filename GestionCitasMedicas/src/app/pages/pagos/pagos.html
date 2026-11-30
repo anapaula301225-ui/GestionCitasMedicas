@@ -1,0 +1,561 @@
+
+<div class="pagos-page">
+
+  <!-- ====================================================== -->
+  <!-- ENCABEZADO -->
+  <!-- ====================================================== -->
+
+  <div class="pagos-header">
+    <div>
+      <span class="pagos-eyebrow">GESTIÓN FINANCIERA</span>
+      <h1>Gestión de pagos</h1>
+      <p>
+        {{ esAdmin()
+          ? 'Administra, revisa y confirma los pagos de las citas médicas.'
+          : 'Consulta tus pagos y registra o reintenta tus operaciones.' }}
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="btn-actualizar"
+      (click)="cargarPagos()"
+      [disabled]="cargando || procesandoPago">
+      <span>↻</span>
+      Actualizar
+    </button>
+  </div>
+
+  <!-- ====================================================== -->
+  <!-- MENSAJES -->
+  <!-- ====================================================== -->
+
+  <div class="alerta alerta-exito" *ngIf="mensajeExito">
+    <span>✓</span>
+    {{ mensajeExito }}
+
+    <button
+      type="button"
+      (click)="mensajeExito = ''">
+      ×
+    </button>
+  </div>
+
+  <div class="alerta alerta-error" *ngIf="mensajeError">
+    <span>!</span>
+    {{ mensajeError }}
+
+    <button
+      type="button"
+      (click)="mensajeError = ''">
+      ×
+    </button>
+  </div>
+
+  <!-- ====================================================== -->
+  <!-- RESUMEN -->
+  <!-- ====================================================== -->
+
+  <div class="pagos-resumen" *ngIf="!cargando">
+
+    <div class="resumen-card">
+      <div class="resumen-icono icono-total">▤</div>
+
+      <div>
+        <span>
+          {{ esAdmin() ? 'Total de pagos' : 'Total de operaciones y citas' }}
+        </span>
+        <strong>{{ pagos.length }}</strong>
+      </div>
+    </div>
+
+    <div class="resumen-card">
+      <div class="resumen-icono icono-pagado">✓</div>
+
+      <div>
+        <span>Pagados</span>
+        <strong>{{ contarEstado('Pagado') }}</strong>
+      </div>
+    </div>
+
+    <div class="resumen-card">
+      <div class="resumen-icono icono-revision">◷</div>
+
+      <div>
+        <span>En revisión</span>
+        <strong>{{ contarEstado('En_Revision') }}</strong>
+      </div>
+    </div>
+
+    <div class="resumen-card">
+      <div class="resumen-icono icono-rechazado">!</div>
+
+      <div>
+        <span>
+          {{ esPaciente() ? 'Pendientes de pago' : 'Rechazados' }}
+        </span>
+
+        <strong>
+          {{ esPaciente()
+            ? contarEstado('Pendiente')
+            : contarEstado('Rechazado') }}
+        </strong>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ====================================================== -->
+  <!-- CONTENIDO PRINCIPAL -->
+  <!-- ====================================================== -->
+
+  <section class="pagos-contenido">
+
+    <div class="contenido-titulo">
+      <div>
+        <h2>{{ esAdmin() ? 'Listado de pagos' : 'Mis pagos' }}</h2>
+
+        <p>
+          {{ esAdmin()
+            ? 'Revisa las operaciones registradas por los pacientes.'
+            : 'Aquí aparecen tus citas confirmadas y el estado de sus pagos.' }}
+        </p>
+      </div>
+    </div>
+
+    <!-- CARGANDO -->
+
+    <div
+      class="estado-cargando"
+      *ngIf="cargando">
+
+      <div class="spinner"></div>
+
+      <h3>Cargando información</h3>
+
+      <p>Estamos consultando tus pagos y citas confirmadas...</p>
+
+    </div>
+
+    <!-- TABLA -->
+
+    <div
+      class="tabla-contenedor"
+      *ngIf="!cargando && pagos.length > 0">
+
+      <table class="tabla-pagos">
+
+        <thead>
+          <tr>
+            <th>PAGO</th>
+            <th>CITA</th>
+            <th *ngIf="esAdmin()">PACIENTE</th>
+            <th *ngIf="esAdmin()">MÉDICO</th>
+            <th>FECHA</th>
+            <th>MONTO</th>
+            <th>MÉTODO</th>
+            <th>ESTADO</th>
+            <th>OPERACIÓN</th>
+            <th>COMPROBANTE</th>
+            <th>ACCIONES</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let pago of pagos">
+
+            <td>
+              <span class="pago-id">
+                {{ pago.id_pago != null ? '#' + pago.id_pago : 'Sin registrar' }}
+              </span>
+            </td>
+
+            <td>
+              <span class="cita-id">
+                Cita #{{ pago.id_cita }}
+              </span>
+            </td>
+
+            <td *ngIf="esAdmin()">
+              {{ pago.paciente || 'No disponible' }}
+            </td>
+
+            <td *ngIf="esAdmin()">
+              {{ pago.medico || 'No disponible' }}
+            </td>
+
+            <td>
+              <div class="fecha-info">
+                <strong>{{ pago.fecha | date:'dd/MM/yyyy' }}</strong>
+                <small>{{ pago.hora }}</small>
+              </div>
+            </td>
+
+            <td>
+              <strong class="monto-pago">
+                S/ {{ pago.monto | number:'1.2-2' }}
+              </strong>
+            </td>
+
+            <td>
+              <span class="metodo-pago">
+                {{ pago.metodo_pago || 'Sin registrar' }}
+              </span>
+            </td>
+
+            <td>
+              <span
+                class="estado-pago"
+                [ngClass]="obtenerClaseEstado(pago.estado_pago)">
+                {{ obtenerNombreEstado(pago) }}
+              </span>
+            </td>
+
+            <td>
+              {{ pago.codigo_operacion || '—' }}
+            </td>
+
+            <td>
+
+              <a
+                *ngIf="pago.comprobante_url"
+                class="comprobante-link"
+                [href]="pago.comprobante_url"
+                target="_blank"
+                rel="noopener noreferrer">
+                Ver comprobante ↗
+              </a>
+
+              <span *ngIf="!pago.comprobante_url">
+                —
+              </span>
+
+            </td>
+
+            <td>
+
+              <div class="acciones-pago">
+
+                <!-- REGISTRAR PAGO -->
+
+                <button
+                  *ngIf="puedeRegistrarPago(pago)"
+                  type="button"
+                  class="btn-accion btn-confirmar"
+                  (click)="abrirFormulario(pago.id_cita, pago.monto)"
+                  [disabled]="procesandoPago">
+                  Registrar pago
+                </button>
+
+                <!-- CONFIRMAR PAGO -->
+
+                <button
+                  *ngIf="puedeConfirmarPago(pago)"
+                  type="button"
+                  class="btn-accion btn-confirmar"
+                  (click)="confirmarPago(pago)"
+                  [disabled]="procesandoPago">
+                  Confirmar
+                </button>
+
+                <!-- RECHAZAR PAGO -->
+
+                <button
+                  *ngIf="puedeRechazarPago(pago)"
+                  type="button"
+                  class="btn-accion btn-rechazar"
+                  (click)="rechazarPago(pago)"
+                  [disabled]="procesandoPago">
+                  Rechazar
+                </button>
+
+                <!-- REINTENTAR -->
+
+                <button
+                  *ngIf="esPaciente() && pago.estado_pago === 'Rechazado'"
+                  type="button"
+                  class="btn-accion btn-reintentar"
+                  (click)="reintentarPago(pago)"
+                  [disabled]="procesandoPago">
+                  Reintentar
+                </button>
+
+                <!-- ESTADOS INFORMATIVOS -->
+
+                <span
+                  *ngIf="pago.estado_pago === 'Pagado'"
+                  class="accion-final">
+                  ✓ Completado
+                </span>
+
+                <span
+                  *ngIf="pago.estado_pago === 'En_Revision' && esPaciente()"
+                  class="accion-espera">
+                  En revisión
+                </span>
+
+                <span
+                  *ngIf="
+                    pago.id_pago == null &&
+                    esPaciente() &&
+                    !puedeRegistrarPago(pago)
+                  "
+                  class="accion-espera">
+                  Cita no habilitada para pago
+                </span>
+
+              </div>
+
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- SIN REGISTROS -->
+
+    <div
+      class="estado-vacio"
+      *ngIf="!cargando && pagos.length === 0">
+
+      <div class="vacio-icono">▤</div>
+
+      <h3>
+        {{ esAdmin()
+          ? 'Todavía no hay pagos registrados'
+          : 'Todavía no tienes citas pendientes ni pagos registrados' }}
+      </h3>
+
+      <p>
+        {{ esAdmin()
+          ? 'Cuando los pacientes registren sus pagos, aparecerán aquí.'
+          : 'Cuando el médico confirme una de tus citas, aparecerá aquí para que puedas pagar.' }}
+      </p>
+
+      <button
+        type="button"
+        class="btn-actualizar"
+        (click)="cargarPagos()">
+        Actualizar información
+      </button>
+
+    </div>
+
+  </section>
+
+  <!-- ====================================================== -->
+  <!-- MODAL DE REGISTRO Y REINTENTO -->
+  <!-- ====================================================== -->
+
+  <div
+    class="modal-overlay"
+    *ngIf="mostrarFormulario"
+    (click)="cerrarFormulario()">
+
+    <div
+      class="modal-pago"
+      (click)="$event.stopPropagation()">
+
+      <!-- CABECERA MODAL -->
+
+      <div class="modal-header">
+
+        <div>
+          <span class="modal-eyebrow">
+            {{ pagoEnReintento ? 'NUEVA OPERACIÓN' : 'GESTIÓN DE PAGO' }}
+          </span>
+
+          <h2>
+            {{ pagoEnReintento ? 'Reintentar pago' : 'Registrar pago' }}
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          class="btn-cerrar-modal"
+          (click)="cerrarFormulario()"
+          [disabled]="procesandoPago">
+          ×
+        </button>
+
+      </div>
+
+      <!-- CUERPO MODAL -->
+
+      <div class="modal-body">
+
+        <div class="informacion-cita">
+
+          <div>
+            <span>Cita seleccionada</span>
+            <strong>#{{ idCitaSeleccionada }}</strong>
+          </div>
+
+          <div>
+            <span>Monto a pagar</span>
+            <strong>S/ {{ monto | number:'1.2-2' }}</strong>
+          </div>
+
+        </div>
+
+        <!-- MOTIVO DE RECHAZO -->
+
+        <div
+          class="aviso-reintento"
+          *ngIf="pagoEnReintento">
+
+          <strong>Motivo del rechazo:</strong>
+
+          <p>
+            {{ pagoEnReintento.observacion || 'No se especificó una observación.' }}
+          </p>
+
+        </div>
+
+        <!-- FORMULARIO -->
+
+        <form
+          #formularioPago="ngForm"
+          (ngSubmit)="registrarPago()">
+
+          <div class="form-group">
+
+            <label for="metodoPago">
+              Método de pago
+            </label>
+
+            <select
+              id="metodoPago"
+              name="metodoPago"
+              [(ngModel)]="metodoPago"
+              required
+              [disabled]="procesandoPago">
+
+              <option value="Yape">Yape</option>
+              <option value="Plin">Plin</option>
+              <option value="Efectivo">Efectivo</option>
+
+            </select>
+
+          </div>
+
+          <!-- CÓDIGO DE OPERACIÓN -->
+
+          <div
+            class="form-group"
+            *ngIf="metodoPago === 'Yape' || metodoPago === 'Plin'">
+
+            <label for="codigoOperacion">
+              Código de operación
+            </label>
+
+            <input
+              id="codigoOperacion"
+              name="codigoOperacion"
+              type="text"
+              [(ngModel)]="codigoOperacion"
+              placeholder="Ingresa el número de operación"
+              maxlength="100"
+              required
+              [disabled]="procesandoPago">
+
+          </div>
+
+          <!-- COMPROBANTE -->
+
+          <div
+            class="form-group"
+            *ngIf="metodoPago === 'Yape' || metodoPago === 'Plin'">
+
+            <label for="comprobanteUrl">
+              Enlace del comprobante
+              <span>(opcional)</span>
+            </label>
+
+            <input
+              id="comprobanteUrl"
+              name="comprobanteUrl"
+              type="url"
+              [(ngModel)]="comprobanteUrl"
+              placeholder="https://..."
+              [disabled]="procesandoPago">
+
+            <small>
+              Puedes proporcionar un enlace accesible a tu comprobante.
+            </small>
+
+          </div>
+
+          <!-- AVISO YAPE / PLIN -->
+
+          <div
+            class="aviso-pago"
+            *ngIf="metodoPago === 'Yape' || metodoPago === 'Plin'">
+
+            <span>ⓘ</span>
+
+            <p>
+              Tu operación quedará en revisión hasta que el administrador
+              valide el pago.
+            </p>
+
+          </div>
+
+          <!-- AVISO EFECTIVO -->
+
+          <div
+            class="aviso-pago"
+            *ngIf="metodoPago === 'Efectivo'">
+
+            <span>ⓘ</span>
+
+            <p>
+              Tu pago quedará pendiente. El administrador lo confirmará
+              cuando reciba el efectivo.
+            </p>
+
+          </div>
+
+          <!-- BOTONES -->
+
+          <div class="modal-acciones">
+
+            <button
+              type="button"
+              class="btn-cancelar"
+              (click)="cerrarFormulario()"
+              [disabled]="procesandoPago">
+              Cancelar
+            </button>
+
+            <button
+              type="submit"
+              class="btn-guardar"
+              [disabled]="procesandoPago || formularioPago.invalid">
+
+              <span *ngIf="!procesandoPago">
+                {{ pagoEnReintento ? 'Enviar nuevamente' : 'Registrar pago' }}
+              </span>
+
+              <span *ngIf="procesandoPago">
+                Procesando...
+              </span>
+
+            </button>
+
+          </div>
+
+        </form>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

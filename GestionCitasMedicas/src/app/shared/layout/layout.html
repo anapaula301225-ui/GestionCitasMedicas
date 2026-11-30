@@ -1,0 +1,93 @@
+<div class="shell">
+
+  <aside class="sidebar" [class.colapsado]="colapsado()">
+
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="#14948A"/>
+        <path d="M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z" fill="#fff"/>
+      </svg>
+      <div class="brand-text">
+        <strong>Policlínico</strong>
+        <span>J. J. Rodríguez Lazo</span>
+      </div>
+    </div>
+
+    <nav class="menu" aria-label="Navegación principal">
+      @for (grupo of grupos; track grupo.titulo) {
+        <div class="grupo">
+          @if (grupo.titulo) {
+            <p class="grupo-titulo">{{ grupo.titulo }}</p>
+          }
+
+          @for (item of grupo.items; track item.ruta) {
+            @if (item.pronto) {
+              <span class="link link-off" title="Disponible próximamente">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.icon"/></svg>
+                <span class="link-label">{{ item.label }}</span>
+                <small>Pronto</small>
+              </span>
+            } @else {
+              <a
+                class="link"
+                [routerLink]="item.ruta"
+                routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: item.ruta === '/dashboard' }"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.icon"/></svg>
+                <span class="link-label">{{ item.label }}</span>
+              </a>
+            }
+          }
+        </div>
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user">
+        <div class="avatar">{{ iniciales }}</div>
+        <div class="user-data">
+          <strong>{{ usuario?.nombre }} {{ usuario?.apellido }}</strong>
+          <span>{{ nombreRol }}</span>
+        </div>
+      </div>
+
+      <button class="logout" type="button" (click)="cerrarSesion()" title="Cerrar sesión">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h10"/>
+        </svg>
+        <span class="logout-label">Cerrar sesión</span>
+      </button>
+    </div>
+
+  </aside>
+
+  <div class="main">
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" type="button" (click)="alternarMenu()" aria-label="Mostrar u ocultar el menú">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+        </button>
+        <div>
+          <h1>{{ titulo() }}</h1>
+          <span class="fecha">{{ fechaHoy }}</span>
+        </div>
+      </div>
+
+      <div class="chip">
+        <div class="chip-avatar">{{ iniciales }}</div>
+        <div class="chip-data">
+          <strong>{{ usuario?.nombre }}</strong>
+          <span>{{ nombreRol }}</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="page">
+      <router-outlet />
+    </main>
+
+  </div>
+
+</div>

@@ -1,0 +1,414 @@
+
+<section class="pacientes-page">
+
+  <header class="page-header">
+    <div class="header-text">
+      <span class="eyebrow">ADMINISTRACIÓN</span>
+      <h1>Gestión de pacientes</h1>
+      <p>Consulta y administra la información de los pacientes registrados.</p>
+    </div>
+
+    <button
+      type="button"
+      class="btn-primary"
+      (click)="abrirFormulario()"
+      [disabled]="cargandoUsuarios">
+      <span class="button-icon">＋</span>
+      Nuevo paciente
+    </button>
+  </header>
+
+  @if (mensaje) {
+    <div
+      class="alerta"
+      [class.alerta-exito]="tipoMensaje === 'exito'"
+      [class.alerta-error]="tipoMensaje === 'error'"
+      role="status">
+      <span class="alerta-icono">
+        {{ tipoMensaje === 'exito' ? '✓' : '!' }}
+      </span>
+      <span>{{ mensaje }}</span>
+      <button
+        type="button"
+        class="cerrar-alerta"
+        aria-label="Cerrar mensaje"
+        (click)="mensaje = ''">
+        ×
+      </button>
+    </div>
+  }
+
+  <div class="estadisticas">
+    <article class="stat-card">
+      <div class="stat-icono icono-azul">♙</div>
+      <div>
+        <span class="stat-label">Total de pacientes</span>
+        <strong class="stat-numero">{{ totalPacientes }}</strong>
+        <span class="stat-descripcion">Registros en el sistema</span>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icono icono-verde">♡</div>
+      <div>
+        <span class="stat-label">Con tipo de sangre</span>
+        <strong class="stat-numero">{{ pacientesConTipoSangre }}</strong>
+        <span class="stat-descripcion">Información registrada</span>
+      </div>
+    </article>
+  </div>
+
+  <section class="contenido-card">
+
+    <div class="contenido-header">
+      <div>
+        <h2>Listado de pacientes</h2>
+        <p>Busca y administra los registros existentes.</p>
+      </div>
+
+      <button
+        type="button"
+        class="btn-secundario"
+        (click)="cargarPacientes()"
+        [disabled]="cargando">
+        <span [class.girando]="cargando">↻</span>
+        Actualizar
+      </button>
+    </div>
+
+    <div class="filtros">
+      <div class="buscador">
+        <span class="buscador-icono">⌕</span>
+        <input
+          type="search"
+          name="buscando"
+          [(ngModel)]="buscando"
+          placeholder="Buscar por DNI, nombre, correo o dirección..."
+          aria-label="Buscar pacientes">
+        @if (buscando) {
+          <button
+            type="button"
+            class="limpiar-busqueda"
+            aria-label="Limpiar búsqueda"
+            (click)="buscando = ''">
+            ×
+          </button>
+        }
+      </div>
+
+      <span class="contador">
+        {{ pacientesFiltrados.length }}
+        {{ pacientesFiltrados.length === 1 ? 'paciente' : 'pacientes' }}
+      </span>
+    </div>
+
+    @if (cargando) {
+      <div class="estado-vacio">
+        <span class="spinner"></span>
+        <p>Cargando pacientes...</p>
+      </div>
+    } @else if (pacientesFiltrados.length === 0) {
+      <div class="estado-vacio">
+        <span class="vacio-icono">♙</span>
+        @if (buscando) {
+          <h3>No se encontraron resultados</h3>
+          <p>Prueba con otro nombre, DNI, correo o dirección.</p>
+          <button
+            type="button"
+            class="btn-secundario"
+            (click)="buscando = ''">
+            Limpiar búsqueda
+          </button>
+        } @else {
+          <h3>Aún no hay pacientes registrados</h3>
+          <p>Registra un paciente para que aparezca en este listado.</p>
+          <button
+            type="button"
+            class="btn-primary"
+            (click)="abrirFormulario()">
+            Registrar paciente
+          </button>
+        }
+      </div>
+    } @else {
+      <div class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th>Paciente</th>
+              <th>DNI</th>
+              <th>Contacto</th>
+              <th>Tipo de sangre</th>
+              <th>Dirección</th>
+              <th>Registro</th>
+              <th class="columna-acciones">Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (paciente of pacientesFiltrados; track paciente.id_paciente) {
+              <tr>
+                <td>
+                  <div class="paciente-identidad">
+                    <div class="avatar">
+                      {{ (paciente.nombre || '?').charAt(0) }}{{ (paciente.apellido || '').charAt(0) }}
+                    </div>
+                    <div class="identidad-texto">
+                      <strong>{{ nombreCompleto(paciente) }}</strong>
+                      <span>ID: {{ paciente.id_paciente }}</span>
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  <span class="dni-texto">{{ paciente.dni || '—' }}</span>
+                </td>
+
+                <td>
+                  <div class="contacto">
+                    <span>{{ paciente.correo || 'Sin correo' }}</span>
+                    <small>{{ paciente.telefono || 'Sin teléfono' }}</small>
+                  </div>
+                </td>
+
+                <td>
+                  @if (paciente.tipo_sangre) {
+                    <span class="sangre-badge">
+                      {{ paciente.tipo_sangre }}
+                    </span>
+                  } @else {
+                    <span class="dato-vacio">No registrado</span>
+                  }
+                </td>
+
+                <td>
+                  <span class="direccion-texto">
+                    {{ paciente.direccion || 'No registrada' }}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="fecha-texto">
+                    {{ formatearFecha(paciente.fecha_registro) }}
+                  </span>
+                </td>
+
+                <td>
+                  <div class="acciones">
+                    <button
+                      type="button"
+                      class="btn-accion btn-editar"
+                      title="Editar paciente"
+                      aria-label="Editar paciente"
+                      (click)="editarPaciente(paciente)">
+                      ✎
+                    </button>
+
+                    <button
+                      type="button"
+                      class="btn-accion btn-eliminar"
+                      title="Eliminar paciente"
+                      aria-label="Eliminar paciente"
+                      (click)="eliminarPaciente(paciente)">
+                      ×
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+  </section>
+
+  @if (mostrarFormulario) {
+    <div
+      class="modal-overlay"
+      (click)="cerrarFormulario()">
+
+      <section
+        class="modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-formulario"
+        (click)="$event.stopPropagation()">
+
+        <header class="modal-header">
+          <div>
+            <span class="eyebrow">FICHA DEL PACIENTE</span>
+            <h2 id="titulo-formulario">
+              {{ modoEdicion ? 'Editar paciente' : 'Nuevo paciente' }}
+            </h2>
+            <p>
+              {{ modoEdicion
+                ? 'Actualiza la información del registro.'
+                : 'Completa la información para registrar al paciente.' }}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            class="modal-cerrar"
+            aria-label="Cerrar formulario"
+            (click)="cerrarFormulario()"
+            [disabled]="guardando">
+            ×
+          </button>
+        </header>
+
+        <form
+          class="formulario"
+          #formPaciente="ngForm"
+          (ngSubmit)="guardarPaciente()">
+
+          <div class="seccion-formulario">
+            <h3>Datos de vinculación</h3>
+            <p>Selecciona el usuario que corresponde a este paciente.</p>
+
+            <div class="campo">
+              <label for="id_usuario">Usuario asociado <span>*</span></label>
+
+              <select
+                id="id_usuario"
+                name="id_usuario"
+                [(ngModel)]="formulario.id_usuario"
+                required
+                [disabled]="guardando || cargandoUsuarios">
+
+                <option [ngValue]="null">
+                  {{ cargandoUsuarios
+                    ? 'Cargando usuarios...'
+                    : 'Selecciona un usuario' }}
+                </option>
+
+                @for (usuario of usuariosDisponibles; track usuario.id_usuario) {
+                  <option [ngValue]="usuario.id_usuario">
+                    {{ usuario.dni }} — {{ usuario.nombre }} {{ usuario.apellido }}
+                    ({{ usuario.correo }})
+                  </option>
+                }
+              </select>
+
+              @if (!cargandoUsuarios && usuariosDisponibles.length === 0) {
+                <small class="ayuda">
+                  No hay usuarios disponibles para registrar un nuevo paciente.
+                </small>
+              }
+            </div>
+          </div>
+
+          <div class="seccion-formulario">
+            <h3>Información médica</h3>
+            <p>Registra los datos médicos disponibles.</p>
+
+            <div class="campos-grid">
+              <div class="campo">
+                <label for="tipo_sangre">Tipo de sangre</label>
+                <input
+                  id="tipo_sangre"
+                  name="tipo_sangre"
+                  type="text"
+                  maxlength="10"
+                  [(ngModel)]="formulario.tipo_sangre"
+                  placeholder="Ej. O+, A-"
+                  [disabled]="guardando">
+              </div>
+
+              <div class="campo">
+                <label for="sexo">Sexo</label>
+                <input
+                  id="sexo"
+                  name="sexo"
+                  type="text"
+                  maxlength="30"
+                  [(ngModel)]="formulario.sexo"
+                  placeholder="Ingresa el valor correspondiente"
+                  [disabled]="guardando">
+              </div>
+
+              <div class="campo campo-completo">
+                <label for="alergias_cronicas">Alergias y enfermedades crónicas</label>
+                <textarea
+                  id="alergias_cronicas"
+                  name="alergias_cronicas"
+                  rows="3"
+                  maxlength="2000"
+                  [(ngModel)]="formulario.alergias_cronicas"
+                  placeholder="Registra alergias o enfermedades conocidas..."
+                  [disabled]="guardando"></textarea>
+              </div>
+
+              <div class="campo campo-completo">
+                <label for="observaciones_generales">Observaciones generales</label>
+                <textarea
+                  id="observaciones_generales"
+                  name="observaciones_generales"
+                  rows="3"
+                  maxlength="3000"
+                  [(ngModel)]="formulario.observaciones_generales"
+                  placeholder="Información adicional relevante..."
+                  [disabled]="guardando"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="seccion-formulario">
+            <h3>Datos de ubicación</h3>
+
+            <div class="campo">
+              <label for="direccion">Dirección</label>
+              <textarea
+                id="direccion"
+                name="direccion"
+                rows="2"
+                maxlength="500"
+                [(ngModel)]="formulario.direccion"
+                placeholder="Dirección actual del paciente"
+                [disabled]="guardando"></textarea>
+            </div>
+          </div>
+
+          @if (mensaje) {
+            <div
+              class="alerta"
+              [class.alerta-exito]="tipoMensaje === 'exito'"
+              [class.alerta-error]="tipoMensaje === 'error'">
+              {{ mensaje }}
+            </div>
+          }
+
+          <footer class="modal-footer">
+            <button
+              type="button"
+              class="btn-secundario"
+              (click)="cerrarFormulario()"
+              [disabled]="guardando">
+              Cancelar
+            </button>
+
+            <button
+              type="submit"
+              class="btn-primary"
+              [disabled]="
+                guardando ||
+                formPaciente.invalid ||
+                !formulario.id_usuario ||
+                (cargandoUsuarios)
+              ">
+              @if (guardando) {
+                <span class="spinner-boton"></span>
+                Guardando...
+              } @else {
+                {{ modoEdicion ? 'Guardar cambios' : 'Registrar paciente' }}
+              }
+            </button>
+          </footer>
+
+        </form>
+      </section>
+    </div>
+  }
+
+</section>

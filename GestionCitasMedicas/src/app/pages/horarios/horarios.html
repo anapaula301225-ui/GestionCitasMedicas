@@ -1,0 +1,510 @@
+
+<div class="horarios-page">
+
+  <!-- ENCABEZADO -->
+  <header class="page-header">
+    <div class="header-info">
+      <div class="header-icon">
+        <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M12 7v5l3 2"></path>
+        </svg>
+      </div>
+      <div>
+        <h1>Gestión de Horarios</h1>
+        <p>Organiza los días y las horas de atención de los médicos.</p>
+      </div>
+    </div>
+
+    <button class="btn-primary" type="button" (click)="abrirFormulario()">
+      <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 5v14M5 12h14"></path>
+      </svg>
+      Nuevo horario
+    </button>
+  </header>
+
+  <!-- MENSAJE -->
+  <div *ngIf="mensaje" class="alert-message"
+    [class.alert-success]="tipoMensaje === 'exito'"
+    [class.alert-error]="tipoMensaje === 'error'" role="alert">
+
+    <svg *ngIf="tipoMensaje === 'exito'" class="icon-svg"
+      viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="m8 12 2.5 2.5L16 9"></path>
+    </svg>
+
+    <svg *ngIf="tipoMensaje === 'error'" class="icon-svg"
+      viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M12 8v5M12 16.5h.01"></path>
+    </svg>
+
+    <span>{{ mensaje }}</span>
+
+    <button type="button" class="alert-close"
+      aria-label="Cerrar mensaje" (click)="mensaje = ''">
+      <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m18 6-12 12M6 6l12 12"></path>
+      </svg>
+    </button>
+  </div>
+
+  <!-- RESUMEN -->
+  <section class="stats-grid">
+    <article class="stat-card">
+      <div class="stat-icon stat-icon-blue">
+        <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+          <path d="M16 3v4M8 3v4M3 10h18"></path>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-label">Horarios registrados</span>
+        <h2>{{ horarios.length }}</h2>
+        <p>Bloques de atención</p>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon stat-icon-green">
+        <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="4"></circle>
+          <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-label">Médicos con horario</span>
+        <h2>{{ totalMedicos }}</h2>
+        <p>Profesionales registrados en horarios</p>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon stat-icon-orange">
+        <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M12 7v5l3 2"></path>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-label">Duración promedio</span>
+        <h2>{{ duracionPromedio }} <small>min</small></h2>
+        <p>Minutos por cita</p>
+      </div>
+    </article>
+  </section>
+
+  <!-- LISTADO -->
+  <section class="content-card">
+    <div class="content-header">
+      <div>
+        <h2>Horarios de atención</h2>
+        <p>Consulta y administra la disponibilidad semanal de cada médico.</p>
+      </div>
+
+      <span class="results-count">
+        {{ horariosFiltrados.length }}
+        {{ horariosFiltrados.length === 1 ? 'resultado' : 'resultados' }}
+      </span>
+    </div>
+
+    <!-- BUSCADOR -->
+    <div class="filters-container">
+      <div class="search-box">
+        <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="10.8" cy="10.8" r="6.8"></circle>
+          <path d="m16 16 5 5"></path>
+        </svg>
+
+        <input type="text" [(ngModel)]="terminoBusqueda"
+          placeholder="Buscar por médico, DNI, día u hora..."
+          aria-label="Buscar horarios" />
+
+        <button *ngIf="terminoBusqueda" type="button"
+          class="search-clear" aria-label="Limpiar búsqueda"
+          (click)="limpiarBusqueda()">
+          <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m18 6-12 12M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <button type="button" class="btn-secondary"
+        (click)="listarHorarios()" [disabled]="cargando">
+        <svg class="icon-svg" [class.icon-spin]="cargando"
+          viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 7v5h-5"></path>
+          <path d="M4.5 9a8 8 0 0 1 13.8-3L20 8"></path>
+          <path d="M4 17v-5h5"></path>
+          <path d="M19.5 15a8 8 0 0 1-13.8 3L4 16"></path>
+        </svg>
+        Actualizar
+      </button>
+    </div>
+
+    <!-- CARGA -->
+    <div class="loading-state" *ngIf="cargando">
+      <span class="loading-spinner"></span>
+      <p>Cargando horarios de atención...</p>
+    </div>
+
+    <!-- TABLA -->
+    <div class="table-container"
+      *ngIf="!cargando && horariosFiltrados.length > 0">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>MÉDICO</th>
+            <th>DÍA</th>
+            <th>HORARIO DE ATENCIÓN</th>
+            <th>DURACIÓN DE CITA</th>
+            <th class="actions-heading">ACCIONES</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let item of horariosFiltrados">
+            <td>
+              <div class="doctor-cell">
+                <div class="doctor-avatar">
+                  <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>
+                  </svg>
+                </div>
+                <div class="doctor-details">
+                  <span class="doctor-name">{{ nombreMedico(item) }}</span>
+                  <span class="doctor-dni">
+                    {{ item.dni ? 'DNI: ' + item.dni : 'ID médico: ' + item.id_doctor }}
+                  </span>
+                </div>
+              </div>
+            </td>
+
+            <td>
+              <span class="day-badge">
+                <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                  <path d="M16 3v4M8 3v4M3 10h18"></path>
+                </svg>
+                {{ item.dia_semana }}
+              </span>
+            </td>
+
+            <td>
+              <div class="time-range">
+                <span class="time-chip">{{ item.hora_inicio }}</span>
+                <svg class="icon-svg time-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6"></path>
+                </svg>
+                <span class="time-chip">{{ item.hora_fin }}</span>
+              </div>
+            </td>
+
+            <td>
+              <span class="duration-badge">
+                <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="M12 7v5l3 2"></path>
+                </svg>
+                {{ item.duracion_cita_min }} min
+              </span>
+            </td>
+
+            <td>
+              <div class="action-buttons">
+                <button type="button" class="action-btn edit-btn"
+                  title="Editar horario" aria-label="Editar horario"
+                  (click)="editarHorario(item)">
+                  <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
+                  </svg>
+                </button>
+
+                <button type="button" class="action-btn delete-btn"
+                  title="Eliminar horario" aria-label="Eliminar horario"
+                  (click)="eliminarHorario(item)">
+                  <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"></path>
+                    <path d="M10 10v6M14 10v6"></path>
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SIN RESULTADOS -->
+    <div class="empty-state"
+      *ngIf="!cargando && horariosFiltrados.length === 0">
+      <div class="empty-icon">
+        <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M12 7v5l3 2"></path>
+        </svg>
+      </div>
+
+      <h3>
+        {{ terminoBusqueda ? 'No se encontraron horarios' : 'Aún no hay horarios registrados' }}
+      </h3>
+      <p>
+        {{
+          terminoBusqueda
+            ? 'Prueba con otro médico, DNI, día u hora.'
+            : 'Registra los horarios de atención para organizar las citas médicas.'
+        }}
+      </p>
+
+      <button *ngIf="!terminoBusqueda" type="button"
+        class="btn-primary" (click)="abrirFormulario()">
+        <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 5v14M5 12h14"></path>
+        </svg>
+        Registrar horario
+      </button>
+
+      <button *ngIf="terminoBusqueda" type="button"
+        class="btn-secondary" (click)="limpiarBusqueda()">
+        Limpiar búsqueda
+      </button>
+    </div>
+
+    <footer class="table-footer"
+      *ngIf="!cargando && horariosFiltrados.length > 0">
+      <span>
+        Mostrando {{ horariosFiltrados.length }} de {{ horarios.length }} horarios
+      </span>
+      <span class="footer-indicator">
+        <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="m8 12 2.5 2.5L16 9"></path>
+        </svg>
+        Información obtenida del servidor
+      </span>
+    </footer>
+  </section>
+
+  <!-- FORMULARIO MODAL -->
+  <div class="modal-overlay" *ngIf="mostrandoFormulario"
+    (click)="cerrarFormulario()">
+    <section class="modal-card" role="dialog" aria-modal="true"
+      aria-labelledby="modal-title" (click)="$event.stopPropagation()">
+
+      <header class="modal-header">
+        <div class="modal-heading">
+          <div class="modal-icon">
+            <svg *ngIf="modoEdicion" class="icon-svg"
+              viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
+            </svg>
+
+            <svg *ngIf="!modoEdicion" class="icon-svg"
+              viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 7v5l3 2"></path>
+            </svg>
+          </div>
+
+          <div>
+            <h2 id="modal-title">
+              {{ modoEdicion ? 'Editar horario' : 'Registrar horario' }}
+            </h2>
+            <p>
+              {{
+                modoEdicion
+                  ? 'Actualiza los datos del horario de atención.'
+                  : 'Define el día y el horario de atención del médico.'
+              }}
+            </p>
+          </div>
+        </div>
+
+        <button type="button" class="modal-close"
+          aria-label="Cerrar formulario" [disabled]="guardando"
+          (click)="cerrarFormulario()">
+          <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m18 6-12 12M6 6l12 12"></path>
+          </svg>
+        </button>
+      </header>
+
+      <form class="horario-form" (ngSubmit)="guardarHorario()">
+        <div class="form-body">
+
+          <div class="form-group">
+            <label for="id_doctor">
+              Médico <span class="required">*</span>
+            </label>
+
+            <div class="input-wrapper">
+              <svg class="icon-svg input-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="8" r="4"></circle>
+                <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>
+              </svg>
+
+              <select id="id_doctor" name="id_doctor"
+                [(ngModel)]="horario.id_doctor"
+                [disabled]="cargandoMedicos || guardando"
+                required>
+                <option [ngValue]="0" disabled>
+                  {{
+                    cargandoMedicos
+                      ? 'Cargando médicos...'
+                      : 'Selecciona un médico'
+                  }}
+                </option>
+                <option *ngFor="let medico of medicos"
+                  [ngValue]="medico.id_doctor">
+                  {{ medico.nombre_completo }}
+                  {{ medico.dni ? ' — DNI: ' + medico.dni : '' }}
+                </option>
+              </select>
+            </div>
+
+            <small class="field-help" *ngIf="!cargandoMedicos && medicos.length === 0">
+              No se encontraron médicos. Comprueba el endpoint de médicos.
+            </small>
+          </div>
+
+          <div class="form-group">
+            <label for="dia_semana">
+              Día de atención <span class="required">*</span>
+            </label>
+
+            <div class="input-wrapper">
+              <svg class="icon-svg input-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                <path d="M16 3v4M8 3v4M3 10h18"></path>
+              </svg>
+
+              <select id="dia_semana" name="dia_semana"
+                [(ngModel)]="horario.dia_semana" required>
+                <option *ngFor="let dia of diasSemana" [value]="dia">
+                  {{ dia }}
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="hora_inicio">
+                Hora de inicio <span class="required">*</span>
+              </label>
+
+              <div class="input-wrapper">
+                <svg class="icon-svg input-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="M12 7v5l3 2"></path>
+                </svg>
+
+                <input id="hora_inicio" type="time" name="hora_inicio"
+                  [(ngModel)]="horario.hora_inicio" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="hora_fin">
+                Hora de fin <span class="required">*</span>
+              </label>
+
+              <div class="input-wrapper">
+                <svg class="icon-svg input-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="M12 7v5l3 2"></path>
+                </svg>
+
+                <input id="hora_fin" type="time" name="hora_fin"
+                  [(ngModel)]="horario.hora_fin" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="duracion_cita_min">
+              Duración de cada cita <span class="required">*</span>
+            </label>
+
+            <div class="input-wrapper">
+              <svg class="icon-svg input-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 7v5l3 2"></path>
+              </svg>
+
+              <input id="duracion_cita_min" type="number"
+                name="duracion_cita_min"
+                [(ngModel)]="horario.duracion_cita_min"
+                min="10" max="240" step="1" required />
+              <span class="input-suffix">minutos</span>
+            </div>
+
+            <small class="field-help">
+              La duración debe ser un número entero entre 10 y 240 minutos.
+            </small>
+          </div>
+
+          <div class="schedule-preview">
+            <div class="preview-icon">
+              <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v18M3 12h18"></path>
+              </svg>
+            </div>
+            <div>
+              <strong>Configuración del horario</strong>
+              <p>
+                {{ horario.dia_semana || 'Día por seleccionar' }}:
+                {{ horario.hora_inicio || '--:--' }} a
+                {{ horario.hora_fin || '--:--' }}.
+                Cada cita durará {{ horario.duracion_cita_min || 0 }} minutos.
+              </p>
+            </div>
+          </div>
+
+          <div class="form-alert"
+            *ngIf="mensaje && tipoMensaje === 'error'" role="alert">
+            <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 8v5M12 16.5h.01"></path>
+            </svg>
+            <span>{{ mensaje }}</span>
+          </div>
+        </div>
+
+        <footer class="modal-footer">
+          <button type="button" class="btn-secondary"
+            [disabled]="guardando" (click)="cerrarFormulario()">
+            Cancelar
+          </button>
+
+          <button type="submit" class="btn-primary"
+            [disabled]="guardando || cargandoMedicos || medicos.length === 0">
+            <svg *ngIf="!guardando" class="icon-svg"
+              viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 3h12l4 4v14H3V3Z"></path>
+              <path d="M7 3v6h10V3M7 21v-8h10v8"></path>
+            </svg>
+
+            <svg *ngIf="guardando" class="icon-svg icon-spin"
+              viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" stroke-opacity=".25"></circle>
+              <path d="M21 12a9 9 0 0 0-9-9"></path>
+            </svg>
+
+            {{
+              guardando
+                ? 'Guardando...'
+                : (modoEdicion ? 'Guardar cambios' : 'Registrar horario')
+            }}
+          </button>
+        </footer>
+      </form>
+    </section>
+  </div>
+
+</div>

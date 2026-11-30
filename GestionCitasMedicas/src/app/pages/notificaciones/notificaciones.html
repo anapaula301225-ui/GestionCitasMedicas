@@ -1,0 +1,653 @@
+
+<main class="notificaciones-page">
+
+  <header class="encabezado">
+    <div>
+      <span class="etiqueta-superior">COMUNICACIÓN Y SEGUIMIENTO</span>
+      <h1>Notificaciones</h1>
+      <p>Administra los avisos y consulta su estado de lectura.</p>
+    </div>
+
+    <div class="acciones-encabezado">
+      <button
+        type="button"
+        class="btn-actualizar"
+        (click)="listarNotificaciones()"
+        [disabled]="cargando"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 7v5h-5M4 17v-5h5"></path>
+          <path d="M6 9a7 7 0 0 1 12-3l2 6M4 12l2 6a7 7 0 0 0 12-3"></path>
+        </svg>
+        Actualizar
+      </button>
+
+      <button
+        type="button"
+        class="btn-nueva"
+        (click)="abrirFormulario()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 5v14M5 12h14"></path>
+        </svg>
+        Nueva notificación
+      </button>
+    </div>
+  </header>
+
+  <!-- MENSAJES -->
+  <div
+    *ngIf="mensajeAlerta"
+    class="alerta"
+    [ngClass]="'alerta-' + tipoAlerta"
+    role="status"
+  >
+    <span>{{ mensajeAlerta }}</span>
+    <button
+      type="button"
+      aria-label="Cerrar mensaje"
+      (click)="mensajeAlerta = ''"
+    >
+      &times;
+    </button>
+  </div>
+
+  <!-- RESUMEN -->
+  <section class="estadisticas">
+
+    <article class="tarjeta-estadistica">
+      <div class="icono-estadistica icono-azul">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path>
+        </svg>
+      </div>
+      <div>
+        <span>Total de notificaciones</span>
+        <strong>{{ totalNotificaciones }}</strong>
+        <small>Registros existentes</small>
+      </div>
+    </article>
+
+    <article class="tarjeta-estadistica">
+      <div class="icono-estadistica icono-verde">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m5 12 4 4L19 6"></path>
+          <circle cx="12" cy="12" r="10"></circle>
+        </svg>
+      </div>
+      <div>
+        <span>Leídas</span>
+        <strong>{{ totalLeidas }}</strong>
+        <small>Notificaciones revisadas</small>
+      </div>
+    </article>
+
+    <article class="tarjeta-estadistica">
+      <div class="icono-estadistica icono-naranja">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path>
+          <path d="M19 3v4M17 5h4"></path>
+        </svg>
+      </div>
+      <div>
+        <span>Pendientes de lectura</span>
+        <strong>{{ totalNoLeidas }}</strong>
+        <small>Avisos sin revisar</small>
+      </div>
+    </article>
+
+    <article class="tarjeta-estadistica">
+      <div class="icono-estadistica icono-morado">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="17" rx="2"></rect>
+          <path d="M16 2v4M8 2v4M3 10h18M8 14h3"></path>
+        </svg>
+      </div>
+      <div>
+        <span>Relacionadas con citas</span>
+        <strong>{{ totalConCita }}</strong>
+        <small>Avisos vinculados a una cita</small>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- HISTORIAL -->
+  <section class="panel-notificaciones">
+
+    <div class="panel-cabecera">
+      <div>
+        <h2>Listado de notificaciones</h2>
+        <p>Consulta y administra los mensajes registrados en el sistema.</p>
+      </div>
+
+      <span class="contador">
+        {{ notificacionesFiltradas.length }}
+        {{ notificacionesFiltradas.length === 1 ? 'registro' : 'registros' }}
+      </span>
+    </div>
+
+    <!-- FILTROS -->
+    <div class="filtros">
+
+      <div class="campo campo-busqueda">
+        <label for="buscarNotificacion">Buscar notificación</label>
+
+        <div class="input-busqueda">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-4-4"></path>
+          </svg>
+
+          <input
+            id="buscarNotificacion"
+            type="text"
+            [(ngModel)]="terminoBusqueda"
+            placeholder="Mensaje, usuario o ID..."
+          />
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="filtroEstado">Estado de lectura</label>
+
+        <select id="filtroEstado" [(ngModel)]="filtroEstado">
+          <option value="todas">Todas las notificaciones</option>
+          <option value="leidas">Leídas</option>
+          <option value="no-leidas">No leídas</option>
+        </select>
+      </div>
+
+      <button
+        type="button"
+        class="btn-limpiar"
+        (click)="limpiarFiltros()"
+      >
+        Limpiar filtros
+      </button>
+
+    </div>
+
+    <!-- CARGANDO -->
+    <div *ngIf="cargando" class="estado-carga">
+      <span class="spinner"></span>
+      <p>Cargando notificaciones...</p>
+    </div>
+
+    <!-- SIN RESULTADOS -->
+    <div
+      *ngIf="!cargando && notificacionesFiltradas.length === 0"
+      class="estado-vacio"
+    >
+      <div class="vacio-icono">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path>
+        </svg>
+      </div>
+
+      <h3>No hay notificaciones para mostrar</h3>
+
+      <p>
+        No se encontraron registros con los filtros seleccionados.
+        Puedes limpiar los filtros o registrar una nueva notificación.
+      </p>
+
+      <button
+        type="button"
+        class="btn-secundario"
+        (click)="limpiarFiltros()"
+      >
+        Limpiar filtros
+      </button>
+    </div>
+
+    <!-- TABLA -->
+    <div
+      class="tabla-contenedor"
+      *ngIf="!cargando && notificacionesFiltradas.length > 0"
+    >
+      <table>
+
+        <thead>
+          <tr>
+            <th>NOTIFICACIÓN</th>
+            <th>DESTINATARIO</th>
+            <th>CITA</th>
+            <th>FECHA DE ENVÍO</th>
+            <th>LECTURA</th>
+            <th>ACCIONES</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr
+            *ngFor="let item of notificacionesFiltradas"
+            [class.fila-no-leida]="!estaLeida(item)"
+          >
+
+            <!-- NOTIFICACIÓN -->
+            <td>
+              <div class="mensaje-celda">
+
+                <span
+                  class="icono-mensaje"
+                  [class.icono-pendiente]="!estaLeida(item)"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path>
+                  </svg>
+                </span>
+
+                <div class="mensaje-texto">
+                  <strong>Notificación #{{ item.id_notificacion }}</strong>
+                  <p>{{ item.mensaje }}</p>
+                </div>
+
+              </div>
+            </td>
+
+            <!-- DESTINATARIO -->
+            <td>
+              <div class="destinatario">
+
+                <span class="avatar">
+                  {{ nombreUsuario(item).charAt(0).toUpperCase() }}
+                </span>
+
+                <div>
+                  <strong>{{ nombreUsuario(item) }}</strong>
+                  <small>Usuario #{{ item.id_usuario }}</small>
+                </div>
+
+              </div>
+            </td>
+
+            <!-- CITA -->
+            <td>
+              <span
+                *ngIf="item.id_cita !== null"
+                class="etiqueta-cita"
+              >
+                Cita #{{ item.id_cita }}
+              </span>
+
+              <span
+                *ngIf="item.id_cita === null"
+                class="sin-cita"
+              >
+                Sin cita asociada
+              </span>
+            </td>
+
+            <!-- FECHA -->
+            <td>
+              <span class="fecha">
+                {{ formatearFecha(item.fecha_envio) }}
+              </span>
+            </td>
+
+            <!-- LECTURA -->
+            <td>
+              <span
+                class="estado-lectura"
+                [ngClass]="estaLeida(item) ? 'lectura-leida' : 'lectura-pendiente'"
+              >
+                <span class="punto-estado"></span>
+                {{ estaLeida(item) ? 'Leída' : 'No leída' }}
+              </span>
+            </td>
+
+            <!-- ACCIONES -->
+            <td>
+              <div class="acciones-tabla">
+
+                <button
+                  type="button"
+                  class="accion-btn accion-ver"
+                  title="Ver detalle"
+                  aria-label="Ver detalle"
+                  (click)="verDetalle(item)"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 11v5M12 8h.01"></path>
+                  </svg>
+                </button>
+
+                <button
+                  type="button"
+                  class="accion-btn accion-leer"
+                  [title]="estaLeida(item) ? 'Marcar como no leída' : 'Marcar como leída'"
+                  [attr.aria-label]="estaLeida(item) ? 'Marcar como no leída' : 'Marcar como leída'"
+                  (click)="cambiarLectura(item)"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m5 12 4 4L19 6"></path>
+                  </svg>
+                </button>
+
+                <button
+                  type="button"
+                  class="accion-btn accion-editar"
+                  title="Editar"
+                  aria-label="Editar notificación"
+                  (click)="editarNotificacion(item)"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
+                  </svg>
+                </button>
+
+                <button
+                  type="button"
+                  class="accion-btn accion-eliminar"
+                  title="Eliminar"
+                  aria-label="Eliminar notificación"
+                  (click)="eliminarNotificacion(item)"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"></path>
+                  </svg>
+                </button>
+
+              </div>
+            </td>
+
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PIE DE TABLA -->
+    <footer
+      class="panel-pie"
+      *ngIf="!cargando && notificacionesFiltradas.length > 0"
+    >
+      <span>
+        Mostrando {{ notificacionesFiltradas.length }}
+        de {{ totalNotificaciones }} registros.
+      </span>
+
+      <span class="solo-lectura">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"></path>
+          <path d="m9 12 2 2 4-4"></path>
+        </svg>
+        Gestión de notificaciones
+      </span>
+    </footer>
+
+  </section>
+</main>
+
+<!-- ==========================================
+     FORMULARIO DE CREACIÓN / EDICIÓN
+========================================== -->
+<div
+  class="modal-fondo"
+  *ngIf="mostrandoFormulario"
+  (click)="cerrarFormulario()"
+>
+  <section
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tituloFormulario"
+    (click)="$event.stopPropagation()"
+  >
+
+    <header class="modal-cabecera">
+
+      <div class="modal-icono">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path>
+        </svg>
+      </div>
+
+      <div class="modal-titulo">
+        <h2 id="tituloFormulario">
+          {{ modoEdicion ? 'Editar notificación' : 'Nueva notificación' }}
+        </h2>
+
+        <p>
+          {{ modoEdicion
+            ? 'Actualiza los datos de la notificación seleccionada.'
+            : 'Completa los datos para registrar un aviso.' }}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="btn-cerrar"
+        aria-label="Cerrar formulario"
+        [disabled]="guardando"
+        (click)="cerrarFormulario()"
+      >
+        &times;
+      </button>
+
+    </header>
+
+    <form (ngSubmit)="guardarNotificacion()">
+
+      <div class="modal-contenido">
+
+        <div class="campo-formulario">
+          <label for="usuarioId">
+            ID del usuario <span>*</span>
+          </label>
+
+          <input
+            id="usuarioId"
+            type="number"
+            min="1"
+            name="id_usuario"
+            [(ngModel)]="formulario.id_usuario"
+            placeholder="Ej. 3"
+            required
+          />
+
+          <small>Ingresa el ID de un usuario existente.</small>
+        </div>
+
+        <div class="campo-formulario">
+          <label for="citaId">ID de la cita</label>
+
+          <input
+            id="citaId"
+            type="number"
+            min="1"
+            name="id_cita"
+            [(ngModel)]="formulario.id_cita"
+            placeholder="Opcional"
+          />
+
+          <small>
+            Déjalo vacío si la notificación no corresponde a una cita.
+          </small>
+        </div>
+
+        <div class="campo-formulario">
+          <label for="mensajeNotificacion">
+            Mensaje <span>*</span>
+          </label>
+
+          <textarea
+            id="mensajeNotificacion"
+            name="mensaje"
+            [(ngModel)]="formulario.mensaje"
+            rows="4"
+            minlength="2"
+            maxlength="1000"
+            placeholder="Escribe el contenido de la notificación..."
+            required
+          ></textarea>
+
+          <small>
+            {{ formulario.mensaje.length }} / 1000 caracteres
+          </small>
+        </div>
+
+        <div class="campo-formulario">
+          <label for="estadoLectura">Estado de lectura</label>
+
+          <select
+            id="estadoLectura"
+            name="leido"
+            [(ngModel)]="formulario.leido"
+          >
+            <option [ngValue]="0">No leída</option>
+            <option [ngValue]="1">Leída</option>
+          </select>
+        </div>
+
+      </div>
+
+      <footer class="modal-pie">
+
+        <button
+          type="button"
+          class="btn-secundario"
+          [disabled]="guardando"
+          (click)="cerrarFormulario()"
+        >
+          Cancelar
+        </button>
+
+        <button
+          type="submit"
+          class="btn-guardar"
+          [disabled]="guardando"
+        >
+          {{ guardando
+            ? 'Guardando...'
+            : (modoEdicion ? 'Guardar cambios' : 'Crear notificación') }}
+        </button>
+
+      </footer>
+
+    </form>
+  </section>
+</div>
+
+<!-- ==========================================
+     MODAL DE DETALLE
+========================================== -->
+<div
+  class="modal-fondo"
+  *ngIf="mostrandoDetalle && notificacionSeleccionada"
+  (click)="cerrarDetalle()"
+>
+  <section
+    class="modal modal-detalle"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tituloDetalle"
+    (click)="$event.stopPropagation()"
+  >
+
+    <header class="modal-cabecera">
+
+      <div class="modal-icono">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path>
+        </svg>
+      </div>
+
+      <div class="modal-titulo">
+        <h2 id="tituloDetalle">Detalle de notificación</h2>
+        <p>
+          Registro #{{ notificacionSeleccionada.id_notificacion }}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="btn-cerrar"
+        aria-label="Cerrar detalle"
+        (click)="cerrarDetalle()"
+      >
+        &times;
+      </button>
+
+    </header>
+
+    <div class="modal-contenido">
+
+      <div class="detalle-fila">
+        <span>Destinatario</span>
+        <strong>
+          {{ nombreUsuario(notificacionSeleccionada) }}
+        </strong>
+      </div>
+
+      <div class="detalle-fila">
+        <span>ID de usuario</span>
+        <strong>
+          {{ notificacionSeleccionada.id_usuario }}
+        </strong>
+      </div>
+
+      <div class="detalle-fila">
+        <span>Cita relacionada</span>
+        <strong>
+          {{ notificacionSeleccionada.id_cita !== null
+            ? 'Cita #' + notificacionSeleccionada.id_cita
+            : 'Sin cita asociada' }}
+        </strong>
+      </div>
+
+      <div class="detalle-fila">
+        <span>Fecha de envío</span>
+        <strong>
+          {{ formatearFecha(notificacionSeleccionada.fecha_envio) }}
+        </strong>
+      </div>
+
+      <div class="detalle-fila">
+        <span>Estado de lectura</span>
+
+        <span
+          class="estado-lectura"
+          [ngClass]="estaLeida(notificacionSeleccionada) ? 'lectura-leida' : 'lectura-pendiente'"
+        >
+          <span class="punto-estado"></span>
+          {{ estaLeida(notificacionSeleccionada) ? 'Leída' : 'No leída' }}
+        </span>
+      </div>
+
+      <div class="detalle-mensaje">
+        <span>Contenido del mensaje</span>
+        <p>
+          {{ notificacionSeleccionada.mensaje }}
+        </p>
+      </div>
+
+    </div>
+
+    <footer class="modal-pie">
+
+      <button
+        type="button"
+        class="btn-secundario"
+        (click)="cerrarDetalle()"
+      >
+        Cerrar
+      </button>
+
+      <!-- CORRECCIÓN DEL ERROR DE REFERENCIA NULL -->
+      <button
+        type="button"
+        class="btn-guardar"
+        (click)="editarDesdeDetalle()"
+      >
+        Editar notificación
+      </button>
+
+    </footer>
+
+  </section>
+</div>

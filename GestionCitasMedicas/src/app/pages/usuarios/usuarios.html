@@ -1,0 +1,405 @@
+
+<section class="usuarios-page">
+  <header class="page-heading">
+    <div class="heading-content">
+      <span class="eyebrow">POLICLÍNICO J. J. RODRÍGUEZ LAZO</span>
+      <h2>Gestión de usuarios</h2>
+      <p>Administra las cuentas y los permisos de acceso al sistema.</p>
+    </div>
+
+    <button class="btn-primary" type="button" (click)="abrirNuevo()">
+      <span class="plus">+</span>
+      Nuevo usuario
+    </button>
+  </header>
+
+  <div class="stats-grid">
+    <article class="stat-card">
+      <div class="stat-icon icon-users">U</div>
+      <div class="stat-info">
+        <span>Total de usuarios</span>
+        <strong>{{ usuarios.length }}</strong>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon icon-active">✓</div>
+      <div class="stat-info">
+        <span>Usuarios activos</span>
+        <strong>{{ totalActivos }}</strong>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon icon-patient">P</div>
+      <div class="stat-info">
+        <span>Pacientes</span>
+        <strong>{{ totalPacientes }}</strong>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon icon-doctor">M</div>
+      <div class="stat-info">
+        <span>Médicos</span>
+        <strong>{{ totalDoctores }}</strong>
+      </div>
+    </article>
+  </div>
+
+  @if (mensaje) {
+    <div class="alert alert-success" role="status">
+      <span class="alert-icon">✓</span>
+      <p>{{ mensaje }}</p>
+      <button type="button" (click)="mensaje = ''" aria-label="Cerrar mensaje">×</button>
+    </div>
+  }
+
+  @if (error && !modalAbierto) {
+    <div class="alert alert-error" role="alert">
+      <span class="alert-icon">!</span>
+      <p>{{ error }}</p>
+      <button type="button" (click)="error = ''" aria-label="Cerrar mensaje">×</button>
+    </div>
+  }
+
+  <section class="table-card">
+    <header class="table-heading">
+      <div>
+        <span class="section-kicker">DIRECTORIO</span>
+        <h3>Usuarios registrados</h3>
+        <p>Consulta las cuentas registradas y administra sus datos.</p>
+      </div>
+
+      <button
+        class="btn-outline"
+        type="button"
+        (click)="cargarUsuarios()"
+        [disabled]="cargando">
+        <span aria-hidden="true">↻</span>
+        Actualizar
+      </button>
+    </header>
+
+    <div class="filters">
+      <label class="search-box">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input
+          type="search"
+          name="busqueda"
+          [(ngModel)]="busqueda"
+          placeholder="Buscar por nombre, DNI o correo..."
+          aria-label="Buscar usuarios">
+      </label>
+
+      <select
+        name="filtroRol"
+        [(ngModel)]="filtroRol"
+        aria-label="Filtrar por rol">
+        <option value="TODOS">Todos los roles</option>
+        <option value="ADMIN">Administrador</option>
+        <option value="PACIENTE">Paciente</option>
+        <option value="DOCTOR">Médico</option>
+        <option value="MEDICO">Médico</option>
+      </select>
+
+      <select
+        name="filtroEstado"
+        [(ngModel)]="filtroEstado"
+        aria-label="Filtrar por estado">
+        <option value="TODOS">Todos los estados</option>
+        <option value="ACTIVO">Activo</option>
+        <option value="INACTIVO">Inactivo</option>
+      </select>
+
+      <button class="btn-clear" type="button" (click)="limpiarFiltros()">
+        Limpiar filtros
+      </button>
+    </div>
+
+    @if (cargando) {
+      <div class="loading-state">
+        <span class="spinner"></span>
+        <p>Cargando usuarios...</p>
+      </div>
+    } @else if (usuarios.length === 0 && !error) {
+      <div class="empty-state">
+        <div class="empty-icon">U</div>
+        <h3>Aún no hay usuarios para mostrar</h3>
+        <p>Cuando existan usuarios registrados, aparecerán aquí.</p>
+        <button class="btn-primary" type="button" (click)="cargarUsuarios()">
+          Intentar nuevamente
+        </button>
+      </div>
+    } @else if (usuariosFiltrados.length === 0) {
+      <div class="empty-state compact">
+        <div class="empty-icon">⌕</div>
+        <h3>No se encontraron resultados</h3>
+        <p>Prueba con otro término de búsqueda o modifica los filtros.</p>
+        <button class="btn-outline" type="button" (click)="limpiarFiltros()">
+          Limpiar filtros
+        </button>
+      </div>
+    } @else {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>USUARIO</th>
+              <th>DNI</th>
+              <th>CONTACTO</th>
+              <th>ROL</th>
+              <th>ESTADO</th>
+              <th class="actions-heading">ACCIONES</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (usuario of usuariosFiltrados; track usuario.id_usuario) {
+              <tr>
+                <td>
+                  <div class="user-cell">
+                    <div class="user-avatar">
+                      {{ usuario.nombre.charAt(0) }}{{ usuario.apellido.charAt(0) }}
+                    </div>
+                    <div class="user-info">
+                      <strong>{{ nombreCompleto(usuario) }}</strong>
+                      <span>ID: {{ usuario.id_usuario }}</span>
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  <span class="dni">{{ usuario.dni }}</span>
+                </td>
+
+                <td>
+                  <div class="contact-info">
+                    <span>{{ usuario.correo || 'Sin correo' }}</span>
+                    <small>{{ usuario.telefono || 'Sin teléfono' }}</small>
+                  </div>
+                </td>
+
+                <td>
+                  <span
+                    class="role-badge"
+                    [class.role-admin]="['ADMIN', 'ADMINISTRADOR'].includes(usuario.rol.toUpperCase())"
+                    [class.role-doctor]="['DOCTOR', 'MEDICO', 'MÉDICO'].includes(usuario.rol.toUpperCase())"
+                    [class.role-patient]="usuario.rol.toUpperCase() === 'PACIENTE'">
+                    {{ etiquetaRol(usuario.rol) }}
+                  </span>
+                </td>
+
+                <td>
+                  <span
+                    class="status-badge"
+                    [ngClass]="claseEstado(usuario.estado)">
+                    <span class="status-dot"></span>
+                    {{ usuario.estado || 'Sin estado' }}
+                  </span>
+                </td>
+
+                <td>
+                  <div class="row-actions">
+                    <button
+                      class="action-btn edit-btn"
+                      type="button"
+                      title="Editar usuario"
+                      aria-label="Editar usuario"
+                      (click)="abrirEdicion(usuario)">
+                      ✎
+                    </button>
+
+                    <button
+                      class="action-btn delete-btn"
+                      type="button"
+                      title="Eliminar usuario"
+                      aria-label="Eliminar usuario"
+                      (click)="eliminarUsuario(usuario)">
+                      ×
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="table-footer">
+        <span>
+          Mostrando {{ usuariosFiltrados.length }} de {{ usuarios.length }} usuarios
+        </span>
+        <span class="footer-brand">Policlínico · Administración</span>
+      </footer>
+    }
+  </section>
+</section>
+
+@if (modalAbierto) {
+  <div class="modal-backdrop" (click)="cerrarModal()">
+    <section
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+      (click)="$event.stopPropagation()">
+
+      <header class="modal-heading">
+        <div class="modal-heading-content">
+          <div class="modal-icon">U</div>
+          <div>
+            <span class="eyebrow">ADMINISTRACIÓN</span>
+            <h2 id="modal-title">
+              {{ modoEdicion ? 'Editar usuario' : 'Registrar usuario' }}
+            </h2>
+            <p>
+              {{ modoEdicion
+                ? 'Actualiza la información de la cuenta.'
+                : 'Completa los datos para crear una cuenta.' }}
+            </p>
+          </div>
+        </div>
+
+        <button
+          class="modal-close"
+          type="button"
+          (click)="cerrarModal()"
+          [disabled]="guardando"
+          aria-label="Cerrar formulario">×</button>
+      </header>
+
+      @if (error) {
+        <div class="alert alert-error" role="alert">
+          <span class="alert-icon">!</span>
+          <p>{{ error }}</p>
+        </div>
+      }
+
+      <form #usuarioForm="ngForm" (ngSubmit)="guardarUsuario()">
+        <div class="form-grid">
+          <label class="field">
+            <span>DNI <b>*</b></span>
+            <input
+              type="text"
+              name="dni"
+              [(ngModel)]="formulario.dni"
+              required
+              maxlength="15"
+              autocomplete="off"
+              placeholder="Número de documento">
+          </label>
+
+          <label class="field">
+            <span>Rol <b>*</b></span>
+            <select name="rol" [(ngModel)]="formulario.rol" required>
+              <option value="PACIENTE">Paciente</option>
+              <option value="DOCTOR">Médico</option>
+              <option value="ADMIN">Administrador</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Nombres <b>*</b></span>
+            <input
+              type="text"
+              name="nombre"
+              [(ngModel)]="formulario.nombre"
+              required
+              maxlength="100"
+              autocomplete="given-name"
+              placeholder="Nombres">
+          </label>
+
+          <label class="field">
+            <span>Apellidos <b>*</b></span>
+            <input
+              type="text"
+              name="apellido"
+              [(ngModel)]="formulario.apellido"
+              required
+              maxlength="100"
+              autocomplete="family-name"
+              placeholder="Apellidos">
+          </label>
+
+          <label class="field">
+            <span>Correo electrónico</span>
+            <input
+              type="email"
+              name="correo"
+              [(ngModel)]="formulario.correo"
+              email
+              autocomplete="email"
+              placeholder="correo@ejemplo.com">
+          </label>
+
+          <label class="field">
+            <span>Teléfono</span>
+            <input
+              type="tel"
+              name="telefono"
+              [(ngModel)]="formulario.telefono"
+              maxlength="20"
+              autocomplete="tel"
+              placeholder="Número de contacto">
+          </label>
+
+          <label class="field full-width">
+            <span>
+              Contraseña
+              @if (!modoEdicion) {
+                <b>*</b>
+              } @else {
+                <small>(Déjala vacía para no cambiarla)</small>
+              }
+            </span>
+            <input
+              type="password"
+              name="password"
+              [(ngModel)]="formulario.password"
+              [required]="!modoEdicion"
+              minlength="6"
+              autocomplete="new-password"
+              placeholder="Mínimo 6 caracteres">
+          </label>
+
+          @if (modoEdicion) {
+            <label class="field full-width">
+              <span>Estado</span>
+              <select name="estado" [(ngModel)]="formulario.estado">
+                <option value="ACTIVO">Activo</option>
+                <option value="INACTIVO">Inactivo</option>
+              </select>
+            </label>
+          }
+        </div>
+
+        <p class="form-note">
+          <b>*</b> Los campos marcados son obligatorios.
+        </p>
+
+        <footer class="modal-actions">
+          <button
+            class="btn-outline"
+            type="button"
+            (click)="cerrarModal()"
+            [disabled]="guardando">
+            Cancelar
+          </button>
+
+          <button
+            class="btn-primary"
+            type="submit"
+            [disabled]="guardando || usuarioForm.invalid">
+            @if (guardando) {
+              Guardando...
+            } @else {
+              {{ modoEdicion ? 'Guardar cambios' : 'Registrar usuario' }}
+            }
+          </button>
+        </footer>
+      </form>
+    </section>
+  </div>
+}

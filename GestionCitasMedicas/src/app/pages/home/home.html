@@ -1,0 +1,471 @@
+<div class="home">
+
+  <!-- =====================================================
+       NAVBAR
+       ===================================================== -->
+
+  <header class="navbar">
+
+    <a
+      routerLink="/"
+      class="brand"
+      aria-label="Policlínico J. J. Rodríguez Lazo"
+    >
+
+      <svg
+        class="brand-mark"
+        viewBox="0 0 32 32"
+        aria-hidden="true"
+      >
+        <rect
+          width="32"
+          height="32"
+          rx="9"
+          fill="#14948A"
+        />
+
+        <path
+          d="M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z"
+          fill="#fff"
+        />
+      </svg>
+
+      <span class="brand-name">
+        <strong>Policlínico</strong>
+        <small>J. J. Rodríguez Lazo</small>
+      </span>
+
+    </a>
+
+
+    <nav
+      class="nav-actions"
+      aria-label="Navegación principal"
+    >
+
+      <a
+        routerLink="/"
+        class="nav-link active"
+      >
+        Inicio
+      </a>
+
+      <a
+        routerLink="/login"
+        class="nav-login"
+      >
+        Iniciar sesión
+      </a>
+
+      <a
+        routerLink="/registro"
+        class="nav-register"
+      >
+        Registrarme
+      </a>
+
+    </nav>
+
+  </header>
+
+
+  <!-- =====================================================
+       HERO
+       ===================================================== -->
+
+  <main>
+
+    <section class="hero">
+
+      <div class="hero-content">
+
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          Atención médica confiable
+        </div>
+
+
+        <h1>
+          Tu salud,
+          <span>nuestra prioridad.</span>
+        </h1>
+
+
+        <p class="hero-description">
+          Gestiona tus citas médicas de forma rápida, segura
+          y sencilla. Encuentra la atención que necesitas
+          en el Policlínico J. J. Rodríguez Lazo.
+        </p>
+
+
+        <div class="hero-actions">
+
+          <a
+            routerLink="/registro"
+            class="btn btn-primary hero-btn"
+          >
+            Reservar una cita
+
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>
+          </a>
+
+
+          <a
+            routerLink="/login"
+            class="btn btn-ghost hero-btn-secondary"
+          >
+            Iniciar sesión
+          </a>
+
+        </div>
+
+
+        <div class="hero-note">
+
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+
+          <span>
+            Atención organizada y segura para nuestros pacientes.
+          </span>
+
+        </div>
+
+      </div>
+
+
+      <!-- =================================================
+           TARJETA VISUAL
+           ================================================= -->
+
+      <div class="hero-visual">
+
+        <div class="visual-glow"></div>
+
+        <div class="medical-card">
+
+          <div class="medical-card-header">
+
+            <div class="medical-icon">
+
+              <svg
+                viewBox="0 0 32 32"
+                aria-hidden="true"
+              >
+                <path d="M13 5h6v7h7v6h-7v7h-6v-7H6v-6h7z"/>
+              </svg>
+
+            </div>
+
+            <div>
+              <span>Policlínico</span>
+              <strong>Atención médica</strong>
+            </div>
+
+          </div>
+
+
+          <div class="medical-line"></div>
+
+
+          <div class="appointment-preview">
+
+            <div class="preview-icon">
+
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path d="M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>
+              </svg>
+
+            </div>
+
+            <div>
+              <span>Gestión de citas</span>
+              <strong>Simple y organizada</strong>
+            </div>
+
+            <span class="preview-check">
+              ✓
+            </span>
+
+          </div>
+
+
+          <div class="appointment-preview">
+
+            <div class="preview-icon">
+
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="12"
+                  cy="8"
+                  r="3"
+                />
+
+                <path d="M5 21a7 7 0 0 1 14 0"/>
+              </svg>
+
+            </div>
+
+            <div>
+              <span>Profesionales</span>
+              <strong>Atención especializada</strong>
+            </div>
+
+            <span class="preview-check">
+              ✓
+            </span>
+
+          </div>
+
+
+          <div class="medical-footer">
+            <span></span>
+            Cuidamos de ti
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         ESPECIALIDADES
+         =================================================== -->
+
+    <section class="section specialties">
+
+      <div class="section-heading">
+
+        <span class="section-label">
+          Atención médica
+        </span>
+
+        <h2>
+          Encuentra la atención que necesitas
+        </h2>
+
+        <p>
+          Contamos con profesionales preparados para
+          acompañarte en el cuidado de tu salud.
+        </p>
+
+      </div>
+
+
+      <div class="specialty-grid">
+
+        @for (especialidad of especialidades; track especialidad.nombre) {
+
+          <article class="specialty-card">
+
+            <div class="specialty-icon">
+
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path [attr.d]="especialidad.icon"/>
+              </svg>
+
+            </div>
+
+            <h3>
+              {{ especialidad.nombre }}
+            </h3>
+
+            <p>
+              {{ especialidad.descripcion }}
+            </p>
+
+          </article>
+
+        }
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         CÓMO FUNCIONA
+         =================================================== -->
+
+    <section class="section process-section">
+
+      <div class="section-heading centered">
+
+        <span class="section-label">
+          Fácil y sencillo
+        </span>
+
+        <h2>
+          ¿Cómo funciona?
+        </h2>
+
+        <p>
+          Gestiona tu atención médica siguiendo unos simples pasos.
+        </p>
+
+      </div>
+
+
+      <div class="process-grid">
+
+        @for (paso of pasos; track paso.numero) {
+
+          <article class="process-step">
+
+            <div class="step-number">
+              {{ paso.numero }}
+            </div>
+
+            <div class="step-content">
+
+              <h3>
+                {{ paso.titulo }}
+              </h3>
+
+              <p>
+                {{ paso.descripcion }}
+              </p>
+
+            </div>
+
+          </article>
+
+        }
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         CTA
+         =================================================== -->
+
+    <section class="cta-section">
+
+      <div class="cta-content">
+
+        <span class="section-label">
+          ¿Aún no tienes una cuenta?
+        </span>
+
+        <h2>
+          Comienza a gestionar tus citas.
+        </h2>
+
+        <p>
+          Regístrate gratuitamente y accede a nuestro sistema
+          para consultar y gestionar tus citas médicas.
+        </p>
+
+
+        <div class="cta-actions">
+
+          <a
+            routerLink="/registro"
+            class="btn btn-gold"
+          >
+            Crear mi cuenta
+
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>
+
+          </a>
+
+
+          <a
+            routerLink="/login"
+            class="cta-login"
+          >
+            Ya tengo una cuenta
+          </a>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- =====================================================
+       FOOTER
+       ===================================================== -->
+
+  <footer class="footer">
+
+    <div class="footer-brand">
+
+      <div class="footer-mark">
+
+        <svg
+          viewBox="0 0 32 32"
+          aria-hidden="true"
+        >
+
+          <rect
+            width="32"
+            height="32"
+            rx="9"
+            fill="#14948A"
+          />
+
+          <path
+            d="M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z"
+            fill="#fff"
+          />
+
+        </svg>
+
+      </div>
+
+
+      <div>
+
+        <strong>
+          Policlínico J. J. Rodríguez Lazo
+        </strong>
+
+        <span>
+          Gestión de Citas Médicas
+        </span>
+
+      </div>
+
+    </div>
+
+
+    <p>
+      © 2026 Policlínico J. J. Rodríguez Lazo.
+      Todos los derechos reservados.
+    </p>
+
+  </footer>
+
+</div>

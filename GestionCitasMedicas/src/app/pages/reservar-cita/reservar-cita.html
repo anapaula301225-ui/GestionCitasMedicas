@@ -1,0 +1,833 @@
+<div class="reservar-page">
+
+  <!-- ENCABEZADO -->
+
+  <header class="reservar-header">
+
+
+<div class="header-left">
+
+  <div class="header-icon">
+    📅
+  </div>
+
+  <div>
+    <span class="eyebrow">
+      ATENCIÓN MÉDICA
+    </span>
+
+    <h1>Reservar una cita</h1>
+
+    <p>
+      Programa tu próxima consulta médica de forma rápida y sencilla.
+    </p>
+  </div>
+
+</div>
+
+<a
+  routerLink="/dashboard"
+  class="btn-volver"
+>
+  ← Volver al inicio
+</a>
+
+
+  </header>
+
+  <!-- CONTENIDO -->
+
+  <main class="reservar-content">
+
+
+<!-- MENSAJE DE ERROR -->
+@if (error) {
+
+  <div class="alert alert-error">
+    <span class="alert-icon">⚠️</span>
+
+    <div>
+      <strong>Ocurrió un problema</strong>
+      <p>{{ error }}</p>
+    </div>
+
+  </div>
+
+}
+
+
+<!-- MENSAJE DE ÉXITO -->
+@if (mensaje) {
+
+  <div class="alert alert-success">
+    <span class="alert-icon">✅</span>
+
+    <div>
+      <strong>Cita reservada correctamente</strong>
+      <p>{{ mensaje }}</p>
+    </div>
+
+  </div>
+
+}
+
+
+<!-- INDICADOR DE PASOS -->
+<section class="steps">
+
+  <div class="step active">
+    <span class="step-number">1</span>
+    <div>
+      <strong>Especialidad</strong>
+      <small>Elige el servicio médico</small>
+    </div>
+  </div>
+
+  <div class="step-line"></div>
+
+  <div
+    class="step"
+    [class.active]="especialidadSeleccionada"
+  >
+    <span class="step-number">2</span>
+    <div>
+      <strong>Médico</strong>
+      <small>Selecciona tu médico</small>
+    </div>
+  </div>
+
+  <div class="step-line"></div>
+
+  <div
+    class="step"
+    [class.active]="medicoSeleccionado"
+  >
+    <span class="step-number">3</span>
+    <div>
+      <strong>Fecha y hora</strong>
+      <small>Elige tu horario</small>
+    </div>
+  </div>
+
+  <div class="step-line"></div>
+
+  <div
+    class="step"
+    [class.active]="consultorioSeleccionado"
+  >
+    <span class="step-number">4</span>
+    <div>
+      <strong>Confirmación</strong>
+      <small>Completa tu reserva</small>
+    </div>
+  </div>
+
+</section>
+
+
+<!-- FORMULARIO -->
+<section class="form-card">
+
+  <div class="form-card-header">
+
+    <div>
+      <span class="eyebrow">
+        NUEVA CITA
+      </span>
+
+      <h2>Datos de tu consulta</h2>
+
+      <p>
+        Completa los siguientes campos para reservar tu cita.
+      </p>
+    </div>
+
+    <div class="required-note">
+      * Campos obligatorios
+    </div>
+
+  </div>
+
+
+  <div class="form-body">
+
+
+    <!-- ESPECIALIDAD -->
+    <div class="form-section">
+
+      <div class="section-heading">
+
+        <div class="section-number">
+          1
+        </div>
+
+        <div>
+          <h3>Especialidad médica</h3>
+
+          <p>
+            ¿Qué tipo de atención necesitas?
+          </p>
+        </div>
+
+      </div>
+
+
+      @if (cargandoEspecialidades) {
+
+        <div class="loading-box">
+          <div class="small-spinner"></div>
+          <span>Cargando especialidades...</span>
+        </div>
+
+      } @else {
+
+        <div class="options-grid">
+
+          @for (
+            especialidad of especialidades;
+            track especialidad.id_especialidad
+          ) {
+
+            <button
+              type="button"
+              class="option-card"
+              [class.selected]="
+                especialidadSeleccionada ===
+                especialidad.id_especialidad
+              "
+              (click)="
+                especialidadSeleccionada =
+                especialidad.id_especialidad;
+                seleccionarEspecialidad()
+              "
+            >
+
+              <div class="option-icon">
+                🩺
+              </div>
+
+              <div class="option-content">
+
+                <strong>
+                  {{ especialidad.nombre }}
+                </strong>
+
+                @if (especialidad.descripcion) {
+                  <span>
+                    {{ especialidad.descripcion }}
+                  </span>
+                }
+
+              </div>
+
+              <div class="check-icon">
+                ✓
+              </div>
+
+            </button>
+
+          }
+
+        </div>
+
+
+        @if (especialidades.length === 0) {
+
+          <div class="empty-box">
+            <span>🩺</span>
+
+            <p>
+              No hay especialidades disponibles.
+            </p>
+          </div>
+
+        }
+
+      }
+
+    </div>
+
+
+    <!-- MÉDICO -->
+    @if (especialidadSeleccionada) {
+
+      <div class="form-section">
+
+        <div class="section-heading">
+
+          <div class="section-number">
+            2
+          </div>
+
+          <div>
+            <h3>Selecciona tu médico</h3>
+
+            <p>
+              Elige el profesional que atenderá tu consulta.
+            </p>
+          </div>
+
+        </div>
+
+
+        @if (cargandoMedicos) {
+
+          <div class="loading-box">
+            <div class="small-spinner"></div>
+            <span>Cargando médicos...</span>
+          </div>
+
+        } @else {
+
+          <div class="doctors-grid">
+
+            @for (
+              medico of medicos;
+              track medico.id_doctor
+            ) {
+
+              <button
+                type="button"
+                class="doctor-card"
+                [class.selected]="
+                  medicoSeleccionado === medico.id_doctor
+                "
+                (click)="
+                  medicoSeleccionado = medico.id_doctor;
+                  seleccionarMedico()
+                "
+              >
+
+                <div class="doctor-avatar">
+                  👨‍⚕️
+                </div>
+
+                <div class="doctor-info">
+
+                  <span class="doctor-label">
+                    MÉDICO
+                  </span>
+
+                  <strong>
+                    {{ getNombreMedico(medico) }}
+                  </strong>
+
+                  @if (medico.experiencia_anios) {
+
+                    <span class="doctor-detail">
+                      {{ medico.experiencia_anios }}
+                      años de experiencia
+                    </span>
+
+                  }
+
+                  @if (medico.colegiatura) {
+
+                    <span class="doctor-detail">
+                      CMP: {{ medico.colegiatura }}
+                    </span>
+
+                  }
+
+                </div>
+
+                <div class="check-icon">
+                  ✓
+                </div>
+
+              </button>
+
+            }
+
+          </div>
+
+
+          @if (medicos.length === 0) {
+
+            <div class="empty-box">
+              <span>👨‍⚕️</span>
+
+              <p>
+                No hay médicos disponibles para esta especialidad.
+              </p>
+            </div>
+
+          }
+
+        }
+
+      </div>
+
+    }
+
+
+    <!-- FECHA Y HORA -->
+    @if (medicoSeleccionado) {
+
+      <div class="form-section">
+
+        <div class="section-heading">
+
+          <div class="section-number">
+            3
+          </div>
+
+          <div>
+            <h3>Fecha y hora</h3>
+
+            <p>
+              Selecciona cuándo deseas ser atendido.
+            </p>
+          </div>
+
+        </div>
+
+
+        <div class="date-time-grid">
+
+          <!-- FECHA -->
+          <div class="field-group">
+
+            <label for="fecha">
+              Fecha de atención
+              <span>*</span>
+            </label>
+
+            <div class="input-wrapper">
+              <span class="input-icon">
+                📅
+              </span>
+
+              <input
+                id="fecha"
+                type="date"
+                [min]="fechaMinima"
+                [(ngModel)]="fechaSeleccionada"
+                (change)="seleccionarFecha()"
+              />
+
+            </div>
+
+          </div>
+
+
+          <!-- HORA -->
+          <div class="field-group">
+
+            <label>
+              Hora disponible
+              <span>*</span>
+            </label>
+
+
+            @if (!fechaSeleccionada) {
+
+              <div class="placeholder-box">
+                <span>🕐</span>
+                <p>
+                  Primero selecciona una fecha.
+                </p>
+              </div>
+
+            } @else {
+
+              @if (cargandoHorarios) {
+
+                <div class="loading-box">
+                  <div class="small-spinner"></div>
+                  <span>
+                    Consultando horarios...
+                  </span>
+                </div>
+
+              } @else {
+
+                @if (generarHoras().length > 0) {
+
+                  <div class="hours-grid">
+
+                    @for (
+                      hora of generarHoras();
+                      track hora
+                    ) {
+
+                      <button
+                        type="button"
+                        class="hour-button"
+                        [class.selected]="
+                          horaSeleccionada === hora
+                        "
+                        (click)="seleccionarHora(hora)"
+                      >
+                        {{ hora }}
+                      </button>
+
+                    }
+
+                  </div>
+
+                } @else {
+
+                  <div class="empty-box">
+                    <span>🕐</span>
+
+                    <p>
+                      El médico no tiene horarios disponibles
+                      para la fecha seleccionada.
+                    </p>
+
+                  </div>
+
+                }
+
+              }
+
+            }
+
+          </div>
+
+        </div>
+
+      </div>
+
+    }
+
+
+    <!-- CONSULTORIO -->
+    @if (
+      medicoSeleccionado &&
+      fechaSeleccionada &&
+      horaSeleccionada
+    ) {
+
+      <div class="form-section">
+
+        <div class="section-heading">
+
+          <div class="section-number">
+            4
+          </div>
+
+          <div>
+            <h3>Consultorio</h3>
+
+            <p>
+              Selecciona el consultorio donde serás atendido.
+            </p>
+          </div>
+
+        </div>
+
+
+        @if (cargandoConsultorios) {
+
+          <div class="loading-box">
+            <div class="small-spinner"></div>
+
+            <span>
+              Cargando consultorios...
+            </span>
+          </div>
+
+        } @else {
+
+          <div class="rooms-grid">
+
+            @for (
+              consultorio of consultorios;
+              track consultorio.id_consultorio
+            ) {
+
+              <button
+                type="button"
+                class="room-card"
+                [class.selected]="
+                  consultorioSeleccionado ===
+                  consultorio.id_consultorio
+                "
+                (click)="
+                  seleccionarConsultorio(
+                    consultorio.id_consultorio
+                  )
+                "
+              >
+
+                <div class="room-icon">
+                  🏥
+                </div>
+
+                <div class="room-info">
+
+                  <strong>
+                    {{ consultorio.nombre_sala }}
+                  </strong>
+
+                  <span>
+                    Piso {{ consultorio.piso }}
+                  </span>
+
+                  @if (consultorio.referencia) {
+                    <small>
+                      {{ consultorio.referencia }}
+                    </small>
+                  }
+
+                </div>
+
+                <div class="check-icon">
+                  ✓
+                </div>
+
+              </button>
+
+            }
+
+          </div>
+
+
+          @if (consultorios.length === 0) {
+
+            <div class="empty-box">
+              <span>🏥</span>
+
+              <p>
+                No hay consultorios disponibles.
+              </p>
+            </div>
+
+          }
+
+        }
+
+      </div>
+
+    }
+
+
+    <!-- MOTIVO -->
+    @if (
+      medicoSeleccionado &&
+      fechaSeleccionada &&
+      horaSeleccionada &&
+      consultorioSeleccionado
+    ) {
+
+      <div class="form-section">
+
+        <div class="section-heading">
+
+          <div class="section-number">
+            5
+          </div>
+
+          <div>
+            <h3>Motivo de consulta</h3>
+
+            <p>
+              Cuéntanos brevemente el motivo de tu visita.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div class="field-group">
+
+          <label for="motivo">
+            Motivo de consulta
+            <span>*</span>
+          </label>
+
+          <textarea
+            id="motivo"
+            rows="4"
+            maxlength="500"
+            placeholder="Ejemplo: Dolor de cabeza frecuente, control médico, malestar general..."
+            [(ngModel)]="motivoConsulta"
+          ></textarea>
+
+          <div class="field-hint">
+            Describe brevemente el motivo de tu consulta.
+          </div>
+
+        </div>
+
+      </div>
+
+    }
+
+
+    <!-- RESUMEN -->
+    @if (formularioCompleto()) {
+
+      <div class="confirmation-section">
+
+        <div class="confirmation-header">
+
+          <div class="confirmation-icon">
+            ✓
+          </div>
+
+          <div>
+            <span class="eyebrow">
+              REVISIÓN FINAL
+            </span>
+
+            <h3>
+              Verifica los datos de tu cita
+            </h3>
+
+            <p>
+              Revisa la información antes de confirmar.
+            </p>
+          </div>
+
+        </div>
+
+
+        <div class="summary-grid">
+
+          <div class="summary-item">
+            <span>Especialidad</span>
+
+            <strong>
+              {{
+                especialidades.find(
+                  e =>
+                    e.id_especialidad ===
+                    especialidadSeleccionada
+                )?.nombre
+                ?? 'No seleccionada'
+              }}
+            </strong>
+          </div>
+
+
+          <div class="summary-item">
+            <span>Médico</span>
+
+            <strong>
+              {{
+                medicos.find(
+                  m =>
+                    m.id_doctor ===
+                    medicoSeleccionado
+                )
+                ? getNombreMedico(
+                    medicos.find(
+                      m =>
+                        m.id_doctor ===
+                        medicoSeleccionado
+                    )!
+                  )
+                : 'No seleccionado'
+              }}
+            </strong>
+          </div>
+
+
+          <div class="summary-item">
+            <span>Fecha</span>
+
+            <strong>
+              {{ fechaSeleccionada }}
+            </strong>
+          </div>
+
+
+          <div class="summary-item">
+            <span>Hora</span>
+
+            <strong>
+              {{ horaSeleccionada }}
+            </strong>
+          </div>
+
+
+          <div class="summary-item">
+            <span>Consultorio</span>
+
+            <strong>
+              {{
+                consultorios.find(
+                  c =>
+                    c.id_consultorio ===
+                    consultorioSeleccionado
+                )?.nombre_sala
+                ?? 'No seleccionado'
+              }}
+            </strong>
+          </div>
+
+
+          <div class="summary-item">
+            <span>Costo de la consulta</span>
+
+            <strong class="price">
+              S/ {{ costo | number:'1.2-2' }}
+            </strong>
+          </div>
+
+        </div>
+
+
+        <div class="confirmation-note">
+          <span>ℹ️</span>
+
+          <p>
+            Al confirmar, se registrará tu cita en el sistema.
+            Recuerda verificar que todos los datos sean correctos.
+          </p>
+        </div>
+
+
+        <div class="form-actions">
+
+          <button
+            type="button"
+            class="btn-cancelar"
+            (click)="cancelar()"
+            [disabled]="guardando"
+          >
+            Cancelar
+          </button>
+
+
+          <button
+            type="button"
+            class="btn-confirmar"
+            (click)="reservarCita()"
+            [disabled]="guardando"
+          >
+
+            @if (guardando) {
+
+              <span class="button-spinner"></span>
+
+              Registrando cita...
+
+            } @else {
+
+              <span>✓</span>
+
+              Confirmar cita
+
+            }
+
+          </button>
+
+        </div>
+
+      </div>
+
+    }
+
+  </div>
+
+</section>
+
+
+  </main>
+
+</div>

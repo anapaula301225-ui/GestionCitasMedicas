@@ -1,0 +1,398 @@
+
+<main class="medicos-page">
+
+  <section class="page-header">
+    <div>
+      <span class="eyebrow">ADMINISTRACIÓN DEL POLICLÍNICO</span>
+      <h1>Gestión de médicos</h1>
+      <p>Administra los profesionales médicos y sus especialidades.</p>
+    </div>
+
+    <button type="button" class="btn-primary" (click)="abrirNuevo()">
+      <span class="btn-icon">＋</span>
+      Nuevo médico
+    </button>
+  </section>
+
+  @if (mensajeExito) {
+    <div class="alert alert-success" role="status">
+      <span class="alert-symbol">✓</span>
+      <span>{{ mensajeExito }}</span>
+      <button type="button" class="alert-close"
+        aria-label="Cerrar mensaje" (click)="mensajeExito = ''">×</button>
+    </div>
+  }
+
+  @if (mensajeError && !modalAbierto) {
+    <div class="alert alert-error" role="alert">
+      <span class="alert-symbol">!</span>
+      <span>{{ mensajeError }}</span>
+      <button type="button" class="alert-close"
+        aria-label="Cerrar mensaje" (click)="mensajeError = ''">×</button>
+    </div>
+  }
+
+  <section class="stats-grid">
+    <article class="stat-card">
+      <div class="stat-icon stat-blue">♙</div>
+      <div>
+        <span class="stat-label">Total de médicos</span>
+        <strong class="stat-number">{{ medicos.length }}</strong>
+        <span class="stat-caption">Profesionales registrados</span>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon stat-green">✓</div>
+      <div>
+        <span class="stat-label">Médicos activos</span>
+        <strong class="stat-number">{{ totalActivos }}</strong>
+        <span class="stat-caption">Disponibles en el sistema</span>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon stat-orange">◷</div>
+      <div>
+        <span class="stat-label">Médicos inactivos</span>
+        <strong class="stat-number">{{ totalInactivos }}</strong>
+        <span class="stat-caption">No disponibles actualmente</span>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon stat-purple">✚</div>
+      <div>
+        <span class="stat-label">Especialidades</span>
+        <strong class="stat-number">{{ totalEspecialidades }}</strong>
+        <span class="stat-caption">Con médicos registrados</span>
+      </div>
+    </article>
+  </section>
+
+  <section class="content-card">
+    <div class="content-heading">
+      <div>
+        <h2>Directorio médico</h2>
+        <p>Consulta y administra los profesionales registrados.</p>
+      </div>
+
+      <button type="button" class="btn-outline"
+        (click)="cargarMedicos()" [disabled]="cargando">
+        <span [class.spinning]="cargando">↻</span>
+        Actualizar
+      </button>
+    </div>
+
+    <div class="filters">
+      <label class="search-box">
+        <span class="search-icon">⌕</span>
+        <input
+          type="search"
+          [(ngModel)]="busqueda"
+          placeholder="Buscar por nombre, DNI, correo o especialidad..."
+          aria-label="Buscar médicos"
+        />
+        @if (busqueda) {
+          <button type="button" class="clear-search"
+            (click)="busqueda = ''" aria-label="Limpiar búsqueda">×</button>
+        }
+      </label>
+
+      <select [(ngModel)]="filtroEspecialidad"
+        aria-label="Filtrar por especialidad" class="filter-select">
+        <option value="Todas">Todas las especialidades</option>
+        @for (especialidad of especialidades; track especialidad.id_especialidad) {
+          <option [value]="especialidad.id_especialidad">
+            {{ especialidad.nombre }}
+          </option>
+        }
+      </select>
+
+      <select [(ngModel)]="filtroEstado"
+        aria-label="Filtrar por estado" class="filter-select status-filter">
+        <option value="Todos">Todos los estados</option>
+        <option value="Activo">Activo</option>
+        <option value="Inactivo">Inactivo</option>
+      </select>
+    </div>
+
+    @if (cargando) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <strong>Cargando médicos...</strong>
+        <p>Estamos consultando la información del sistema.</p>
+      </div>
+    } @else {
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>PROFESIONAL</th>
+              <th>ESPECIALIDAD</th>
+              <th>COLEGIATURA</th>
+              <th>EXPERIENCIA</th>
+              <th>ESTADO</th>
+              <th class="actions-heading">ACCIONES</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (medico of medicosFiltrados; track trackByMedico($index, medico)) {
+              <tr>
+                <td>
+                  <div class="professional-cell">
+                    <div class="avatar">{{ iniciales(medico) }}</div>
+                    <div class="professional-info">
+                      <strong>Dr. {{ nombreCompleto(medico) }}</strong>
+                      <span>DNI: {{ medico.dni }}</span>
+                      <span class="professional-email">{{ medico.correo }}</span>
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  <span class="specialty-chip">
+                    {{ medico.especialidad || 'Sin especialidad' }}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="license-number">
+                    {{ medico.colegiatura || 'No registrada' }}
+                  </span>
+                </td>
+
+                <td>
+                  <strong class="experience-number">
+                    {{ medico.experiencia_anios || 0 }}
+                  </strong>
+                  {{ medico.experiencia_anios === 1 ? 'año' : 'años' }}
+                </td>
+
+                <td>
+                  <span class="status-badge"
+                    [class.status-active]="medico.estado?.toLowerCase() === 'activo'"
+                    [class.status-inactive]="medico.estado?.toLowerCase() !== 'activo'">
+                    <span class="status-dot"></span>
+                    {{ medico.estado || 'Sin estado' }}
+                  </span>
+                </td>
+
+                <td>
+                  <div class="action-buttons">
+                    <button type="button" class="action-btn edit-btn"
+                      title="Editar médico" aria-label="Editar médico"
+                      (click)="abrirEdicion(medico)">
+                      ✎
+                    </button>
+
+                    <button type="button" class="action-btn"
+                      [class.activate-btn]="medico.estado?.toLowerCase() !== 'activo'"
+                      [class.deactivate-btn]="medico.estado?.toLowerCase() === 'activo'"
+                      [title]="medico.estado?.toLowerCase() === 'activo' ? 'Desactivar médico' : 'Activar médico'"
+                      [attr.aria-label]="medico.estado?.toLowerCase() === 'activo' ? 'Desactivar médico' : 'Activar médico'"
+                      (click)="cambiarEstado(medico)">
+                      {{ medico.estado?.toLowerCase() === 'activo' ? '◉' : '↗' }}
+                    </button>
+
+                    <button type="button" class="action-btn delete-btn"
+                      title="Eliminar médico" aria-label="Eliminar médico"
+                      (click)="eliminarMedico(medico)">
+                      ♲
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6">
+                  <div class="empty-state">
+                    <div class="empty-icon">♙</div>
+                    @if (medicos.length === 0) {
+                      <h3>No hay médicos registrados</h3>
+                      <p>Registra al primer profesional para comenzar.</p>
+                      <button type="button" class="btn-primary"
+                        (click)="abrirNuevo()">Registrar médico</button>
+                    } @else {
+                      <h3>No encontramos resultados</h3>
+                      <p>Prueba con otro nombre o cambia los filtros.</p>
+                      <button type="button" class="btn-outline"
+                        (click)="busqueda = ''; filtroEstado = 'Todos'; filtroEspecialidad = 'Todas'">
+                        Limpiar filtros
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="table-footer">
+        <span>
+          Mostrando <strong>{{ medicosFiltrados.length }}</strong>
+          de <strong>{{ medicos.length }}</strong> médicos
+        </span>
+        <span class="footer-note">Gestión de profesionales de salud</span>
+      </footer>
+    }
+  </section>
+
+  @if (modalAbierto) {
+    <div class="modal-backdrop" (click)="cerrarModal()">
+      <section class="modal-card" role="dialog" aria-modal="true"
+        aria-labelledby="modal-title" (click)="$event.stopPropagation()">
+
+        <header class="modal-header">
+          <div class="modal-heading-icon">♙</div>
+          <div class="modal-heading-text">
+            <h2 id="modal-title">
+              {{ modoEdicion ? 'Editar médico' : 'Registrar médico' }}
+            </h2>
+            <p>
+              {{ modoEdicion
+                ? 'Actualiza la información profesional.'
+                : 'Completa los datos del nuevo profesional.' }}
+            </p>
+          </div>
+          <button type="button" class="modal-close"
+            aria-label="Cerrar formulario" [disabled]="guardando"
+            (click)="cerrarModal()">×</button>
+        </header>
+
+        <form class="medico-form" (ngSubmit)="guardarMedico()">
+          @if (mensajeError && modalAbierto) {
+            <div class="alert alert-error form-alert" role="alert">
+              <span class="alert-symbol">!</span>
+              <span>{{ mensajeError }}</span>
+            </div>
+          }
+
+          @if (cargandoCatalogos) {
+            <div class="catalog-loading">
+              <div class="spinner"></div>
+              Cargando usuarios y especialidades...
+            </div>
+          }
+
+          <div class="form-section-title">
+            <span class="section-number">01</span>
+            <div>
+              <h3>Datos de vinculación</h3>
+              <p>Selecciona el usuario y la especialidad.</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="usuario">Usuario asociado <span class="required">*</span></label>
+            <select id="usuario" name="id_usuario"
+              [(ngModel)]="formulario.id_usuario"
+              required [disabled]="modoEdicion || guardando">
+              <option [ngValue]="null">Seleccionar usuario</option>
+              @for (usuario of usuarios; track usuario.id_usuario) {
+                @if (
+                  !medicos.some(m => m.id_usuario === usuario.id_usuario) ||
+                  formulario.id_usuario === usuario.id_usuario
+                ) {
+                  <option [ngValue]="usuario.id_usuario">
+                    {{ usuario.nombre }} {{ usuario.apellido }} — {{ usuario.dni }}
+                  </option>
+                }
+              }
+            </select>
+            @if (modoEdicion) {
+              <small>El usuario asociado no se puede cambiar desde esta pantalla.</small>
+            } @else {
+              <small>Selecciona un usuario existente que todavía no esté vinculado a un médico.</small>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="especialidad">Especialidad médica <span class="required">*</span></label>
+            <select id="especialidad" name="id_especialidad"
+              [(ngModel)]="formulario.id_especialidad"
+              required [disabled]="guardando">
+              <option [ngValue]="null">Seleccionar especialidad</option>
+              @for (especialidad of especialidades; track especialidad.id_especialidad) {
+                <option [ngValue]="especialidad.id_especialidad">
+                  {{ especialidad.nombre }}
+                </option>
+              }
+            </select>
+            @if (especialidades.length === 0 && !cargandoCatalogos) {
+              <small class="field-warning">
+                No hay especialidades disponibles. Registra una en el módulo Especialidades.
+              </small>
+            }
+          </div>
+
+          <div class="form-section-title second-section">
+            <span class="section-number">02</span>
+            <div>
+              <h3>Información profesional</h3>
+              <p>Datos de colegiatura y experiencia.</p>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="colegiatura">Número de colegiatura</label>
+              <input id="colegiatura" name="colegiatura"
+                type="text" maxlength="30"
+                [(ngModel)]="formulario.colegiatura"
+                placeholder="Ej. CMP 12345"
+                [disabled]="guardando">
+            </div>
+
+            <div class="form-group">
+              <label for="experiencia">Experiencia (años)</label>
+              <input id="experiencia" name="experiencia_anios"
+                type="number" min="0" max="80"
+                [(ngModel)]="formulario.experiencia_anios"
+                [disabled]="guardando">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="descripcion">Descripción profesional</label>
+            <textarea id="descripcion" name="descripcion_profesional"
+              rows="4" maxlength="2000"
+              [(ngModel)]="formulario.descripcion_profesional"
+              placeholder="Describe la experiencia, formación o áreas de atención del médico..."
+              [disabled]="guardando"></textarea>
+            <small>Campo opcional.</small>
+          </div>
+
+          <div class="form-group">
+            <label for="estado">Estado del médico <span class="required">*</span></label>
+            <select id="estado" name="estado"
+              [(ngModel)]="formulario.estado"
+              required [disabled]="guardando">
+              <option value="Activo">Activo</option>
+              <option value="Inactivo">Inactivo</option>
+            </select>
+          </div>
+
+          <footer class="modal-footer">
+            <button type="button" class="btn-cancel"
+              [disabled]="guardando" (click)="cerrarModal()">
+              Cancelar
+            </button>
+            <button type="submit" class="btn-primary"
+              [disabled]="guardando || cargandoCatalogos || usuarios.length === 0 || especialidades.length === 0">
+              @if (guardando) {
+                <span class="button-spinner"></span>
+                Guardando...
+              } @else {
+                {{ modoEdicion ? 'Guardar cambios' : 'Registrar médico' }}
+              }
+            </button>
+          </footer>
+        </form>
+      </section>
+    </div>
+  }
+
+</main>
